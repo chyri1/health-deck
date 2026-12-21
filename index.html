@@ -9180,16 +9180,13 @@ function doGet(e) {
             else salvos.push(novoAlimento);
         }
 
-        localStorage.setItem('m3calc_comidas_personalizadas', JSON.stringify(salvos));
+        if (typeof m3calcSalvarPersonalizadosNoStorage === 'function') {
+            m3calcSalvarPersonalizadosNoStorage(salvos);
+        } else {
+            localStorage.setItem('m3calc_alimentos_personalizados', JSON.stringify(salvos));
+        }
         M3CALC_TABELA_ALIMENTOS = m3calcCarregarListaAlimentos();
         if (typeof m3calcAtualizarTodosSelects === 'function') m3calcAtualizarTodosSelects();
-        // Exibe imediatamente na lista como pendente (cloud_upload), igual ao histórico
-        const searchInp = document.getElementById('m3calc_food_sheet_search');
-        if (searchInp && searchInp.value.trim()) {
-            searchInp.value = '';
-            const clrB = document.getElementById('m3calc_food_search_clear_btn');
-            if (clrB) clrB.style.display = 'none';
-        }
         // Exibe imediatamente na lista como pendente (cloud_upload), mantendo a barra de busca intacta
         m3calcRenderizarListaSeletorComidaSheet();
 
