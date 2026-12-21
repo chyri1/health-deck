@@ -8615,10 +8615,21 @@ function m3calcToggleMenuShareConta(event) {
             const pct = (al.unidade === 'g' || !al.unidade) ? (c / p) * 100 : c * 2;
             return pct < 10 ? 'm3calc-dens-low' : (pct < 22 ? 'm3calc-dens-med' : 'm3calc-dens-high');
         };
-        const getSyncIco = (customObj) => {
-            if (!customObj) return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-local" title="' + m3calcT('comida_local_title') + '">smartphone</span>';
-            if (customObj.syncedSheets || customObj.synced || customObj.origemNuvem) return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-ok" title="' + m3calcT('comida_sync_ok_title') + '">cloud_done</span>';
-            return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-pend" title="' + m3calcT('comida_sync_pend_title') + '">cloud_upload</span>';
+        const nomesSyncedSet = (typeof m3calcObterNomesComidasSincronizadas === 'function')
+            ? new Set(m3calcObterNomesComidasSincronizadas().map(n => String(n || '').trim().toLowerCase()))
+            : new Set();
+        const temSheetsCfg = (typeof m3calcObterConfigSheets === 'function') && !!(m3calcObterConfigSheets().scriptUrl);
+        const getSyncIco = (al, customObj) => {
+            const nomeNorm = String(al.nome || '').trim().toLowerCase();
+            const isSynced = nomesSyncedSet.has(nomeNorm) || (customObj && (customObj.syncedSheets || customObj.synced || customObj.origemNuvem));
+            if (!temSheetsCfg && !isSynced) {
+                return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-local" title="' + m3calcT('comida_local_title') + '">smartphone</span>';
+            }
+            if (isSynced) {
+                return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-ok" title="' + m3calcT('comida_sync_ok_title') + '">cloud_done</span>';
+            }
+            const nomeEsc = encodeURIComponent(al.nome);
+            return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-pend" style="cursor:pointer;" title="' + m3calcT('comida_sync_pend_title') + '" onclick="event.stopPropagation(); m3calcEnviarComidaIndividualAoSheets(\'' + nomeEsc + '\')">cloud_upload</span>';
         };
 
         if (!m3calc_food_view_grid) {
@@ -8626,7 +8637,7 @@ function m3calcToggleMenuShareConta(event) {
                 const porcao = it.al.porcaoReferencia || it.al.porcaoGramas || 100;
                 const un = m3calcTraduzirUnidade(it.al.unidade || 'g');
                 const dens = getDens(it.al);
-                const syncHtml = getSyncIco(it.customObj);
+                const syncHtml = getSyncIco(it.al, it.customObj);
                 const initial = (it.nomeExib[0] || '?').toUpperCase();
                 const actionsHtml = m3calc_food_edit_mode
                     ? '<div style="display:flex;gap:5px;flex-shrink:0;">' +
@@ -8648,7 +8659,7 @@ function m3calcToggleMenuShareConta(event) {
                 const porcao = it.al.porcaoReferencia || it.al.porcaoGramas || 100;
                 const un = m3calcTraduzirUnidade(it.al.unidade || 'g');
                 const dens = getDens(it.al);
-                const syncHtml = getSyncIco(it.customObj);
+                const syncHtml = getSyncIco(it.al, it.customObj);
                 const editBtns = m3calc_food_edit_mode
                     ? '<div style="display:flex;gap:4px;">' +
                       '<button type="button" class="m3calc-food-hdr-btn" style="width:26px;height:26px;" onclick="event.stopPropagation(); m3calcAbrirFormComidaPopup(' + it.idx + ')"><span class="material-symbols-outlined" style="font-size:14px;">edit</span></button>' +
