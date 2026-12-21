@@ -4712,6 +4712,30 @@
         </div>
     </div>
 
+    <!-- Modal Seletor de Comidas (mesmo estilo exato de Histórico e Configurações) -->
+    <div id="m3calc_food_sheet_overlay" class="m3calc-modal-backdrop" onclick="if(event.target===this) m3calcFecharSeletorComidaSheet()">
+        <div class="m3calc-modal-sheet" onclick="event.stopPropagation()">
+            <div class="m3calc-modal-header">
+                <div class="m3calc-modal-title">
+                    <span class="material-symbols-outlined" style="font-size: 22px;">restaurant</span>
+                    <span data-i18n="food_sheet_titulo">Escolher Comida</span>
+                </div>
+                <div class="m3calc-modal-actions-right">
+                    <button type="button" class="m3calc-btn-close-modal" onclick="m3calcFecharSeletorComidaSheet()" title="Fechar" data-i18n-title="btn_fechar_title">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">close</span>
+                    </button>
+                </div>
+            </div>
+            <div class="m3calc-modal-body" style="padding-top: 10px;">
+                <div class="m3calc-food-sheet-search-wrap" style="margin-bottom: 10px;">
+                    <span class="material-symbols-outlined" style="font-size: 19px; color: var(--m3-pri);">search</span>
+                    <input type="text" id="m3calc_food_sheet_search" placeholder="Buscar comida..." data-i18n-placeholder="food_sheet_busca_ph" oninput="m3calcRenderizarListaSeletorComidaSheet()">
+                </div>
+                <div id="m3calc_food_sheet_list" class="m3calc-food-sheet-list" style="max-height: 58vh;"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Overlay de Configurações (Mesmo estilo de bottom sheet Material) -->
     <div id="m3calc_modal_settings" class="m3calc-modal-backdrop" onclick="m3calcFecharSettings(event)">
         <div class="m3calc-modal-sheet" onclick="m3calcTratarCliqueModal(event)">
@@ -6336,29 +6360,6 @@ function doGet(e) {
             <button type="button" id="m3calc_bottom_fab" class="m3calc-bottom-fab" onclick="m3calcAcionarFabSalvar()" title="Salvar Medição" data-i18n-title="main_btn_salvar_medicao">
                 <span class="material-symbols-outlined" id="m3calc_bottom_fab_icon" style="font-size: 24px;">save</span>
             </button>
-        </div>
-    </div>
-    <!-- Modal Seletor de Comidas (mesmo estilo exato de Histórico e Configurações) -->
-    <div id="m3calc_food_sheet_overlay" class="m3calc-modal-backdrop" onclick="if(event.target===this) m3calcFecharSeletorComidaSheet()">
-        <div class="m3calc-modal-sheet" onclick="event.stopPropagation()">
-            <div class="m3calc-modal-header">
-                <div class="m3calc-modal-title">
-                    <span class="material-symbols-outlined" style="font-size: 22px;">restaurant</span>
-                    <span data-i18n="food_sheet_titulo">Escolher Comida</span>
-                </div>
-                <div class="m3calc-modal-actions-right">
-                    <button type="button" class="m3calc-btn-close-modal" onclick="m3calcFecharSeletorComidaSheet()" title="Fechar" data-i18n-title="btn_fechar_title">
-                        <span class="material-symbols-outlined" style="font-size: 20px;">close</span>
-                    </button>
-                </div>
-            </div>
-            <div class="m3calc-modal-body" style="padding-top: 10px;">
-                <div class="m3calc-food-sheet-search-wrap" style="margin-bottom: 10px;">
-                    <span class="material-symbols-outlined" style="font-size: 19px; color: var(--m3-pri);">search</span>
-                    <input type="text" id="m3calc_food_sheet_search" placeholder="Buscar comida..." data-i18n-placeholder="food_sheet_busca_ph" oninput="m3calcRenderizarListaSeletorComidaSheet()">
-                </div>
-                <div id="m3calc_food_sheet_list" class="m3calc-food-sheet-list" style="max-height: 58vh;"></div>
-            </div>
         </div>
     </div>
 </div>
@@ -8214,13 +8215,21 @@ function m3calcToggleMenuShareConta(event) {
         if (!overlay) return;
         if (search) search.value = '';
         m3calcRenderizarListaSeletorComidaSheet();
+        overlay.style.pointerEvents = 'auto';
+        overlay.style.opacity = '1';
+        overlay.style.visibility = 'visible';
         overlay.classList.add('m3calc-active');
-        if (search) setTimeout(() => search.focus(), 80);
+        if (search) setTimeout(() => search.focus(), 120);
     }
 
     function m3calcFecharSeletorComidaSheet() {
         const overlay = document.getElementById('m3calc_food_sheet_overlay');
-        if (overlay) overlay.classList.remove('m3calc-active');
+        if (overlay) {
+            overlay.classList.remove('m3calc-active');
+            overlay.style.pointerEvents = 'none';
+            overlay.style.opacity = '0';
+            overlay.style.visibility = 'hidden';
+        }
         m3calc_food_sheet_row_id = null;
     }
 
