@@ -8121,7 +8121,7 @@ function m3calcToggleMenuShareConta(event) {
         const targetRowId = m3calc_food_sheet_row_id;
         m3calcFecharSeletorComidaSheet();
         if (targetRowId) {
-            m3calcSelecionarAlimento(targetRowId, idx);
+            m3calcSelecionarAlimentoDropdown(targetRowId, idx);
             const row = document.getElementById(targetRowId);
             const inp = row ? row.querySelector('.m3calc-input-grams') : null;
             if (inp) inp.focus();
