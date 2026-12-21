@@ -4862,7 +4862,7 @@
     </div>
 
     <!-- Modal Completo de Comidas (Tela Única: +, Editar, Fechar + Lista/Grade + Cores CHO + Backup) -->
-    <div id="m3calc_food_sheet_overlay" class="m3calc-modal-backdrop" onclick="if(event.target===this) m3calcFecharSeletorComidaSheet()">
+    <div id="m3calc_food_sheet_overlay" class="m3calc-modal-backdrop" style="pointer-events: none; opacity: 0; visibility: hidden;" onclick="if(event.target===this) m3calcFecharSeletorComidaSheet()">
         <div class="m3calc-modal-sheet" onclick="event.stopPropagation()">
             <div class="m3calc-modal-header">
                 <div class="m3calc-modal-title">
@@ -4911,7 +4911,7 @@
     </div>
 
     <!-- Popup Dialog para Cadastrar ou Editar Comida -->
-    <div id="m3calc_food_form_dialog" class="m3calc-dialog-backdrop" style="z-index: 10000001 !important;" onclick="if(event.target===this) m3calcFecharFormComidaPopup()">
+    <div id="m3calc_food_form_dialog" class="m3calc-dialog-backdrop" style="pointer-events: none; opacity: 0; visibility: hidden; z-index: 10000001 !important;" onclick="if(event.target===this) m3calcFecharFormComidaPopup()">
         <div class="m3calc-dialog-card" style="max-width: 390px; width: 100%; text-align: left; gap: 10px;" onclick="event.stopPropagation()">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <strong id="m3calc_food_form_title" style="font-size: 1rem; color: var(--m3-pri);" data-i18n="main_cad_novo_titulo">Cadastrar Nova Comida</strong>
