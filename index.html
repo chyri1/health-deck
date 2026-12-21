@@ -8486,21 +8486,42 @@ function m3calcToggleMenuShareConta(event) {
         M3CALC_TABELA_ALIMENTOS = m3calcCarregarListaAlimentos();
         if (typeof m3calcAtualizarTodosSelects === 'function') m3calcAtualizarTodosSelects();
 
-        // Envia ao Google Sheets se configurado
+        // Envia ao Google Sheets todas as comidas pendentes (evita perda ao adicionar várias seguidas) e ressincroniza com o DB
         try {
             const conf = m3calcObterConfigSheets();
             if (conf && conf.scriptUrl) {
                 let urlF = conf.scriptUrl.trim();
                 if (urlF.includes('/edit')) urlF = urlF.split('/edit')[0] + '/exec';
+                const nomesSyncAtual = (typeof m3calcObterNomesComidasSincronizadas === 'function')
+                    ? new Set(Array.from(m3calcObterNomesComidasSincronizadas() || []).map(n => String(n || '').trim().toLowerCase()))
+                    : new Set();
+                const pendentesComidas = salvos.filter(c => !nomesSyncAtual.has(String(c.nome || '').trim().toLowerCase()));
+                if (!pendentesComidas.some(c => c.nome.toLowerCase() === novoAlimento.nome.toLowerCase())) {
+                    pendentesComidas.push(novoAlimento);
+                }
+                m3calcDefinirStatusSyncAnimacao(true);
                 fetch(urlF, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ acao: 'add', comidas: [novoAlimento], dispositivo: novoAlimento.dispositivo })
+                    body: JSON.stringify({ acao: 'add', comidas: pendentesComidas, dispositivo: novoAlimento.dispositivo })
                 }).then(() => {
-                    if (typeof m3calcMarcarComidaSincronizada === 'function') m3calcMarcarComidaSincronizada(novoAlimento.nome);
-                    m3calcRenderizarListaSeletorComidaSheet();
-                }).catch(() => {});
+                    setTimeout(async () => {
+                        try {
+                            if (typeof m3calcPuxarComidasDoDB === 'function') await m3calcPuxarComidasDoDB(false);
+                        } catch(ePux) {
+                            pendentesComidas.forEach(c => {
+                                if (typeof m3calcMarcarComidaSincronizada === 'function') m3calcMarcarComidaSincronizada(c.nome);
+                            });
+                        }
+                        M3CALC_TABELA_ALIMENTOS = m3calcCarregarListaAlimentos();
+                        if (typeof m3calcAtualizarTodosSelects === 'function') m3calcAtualizarTodosSelects();
+                        m3calcRenderizarListaSeletorComidaSheet();
+                        m3calcDefinirStatusSyncAnimacao(false);
+                    }, 1500);
+                }).catch(() => {
+                    m3calcDefinirStatusSyncAnimacao(false);
+                });
             }
         } catch(e) {}
 
@@ -15980,5 +16001,16 @@ function m3calcToggleMenuShareConta(event) {
             m3calcAtualizarRotulosDataHora();
         }
     }
+    // Auto-sincronização periódica em segundo plano (a cada 60s com a aba visível)
+    setInterval(() => {
+        try {
+            if (document.hidden) return;
+            const conf = m3calcObterConfigSheets();
+            if (conf && conf.scriptUrl) {
+                if (typeof m3calcSincronizarLeituraSheets === 'function') m3calcSincronizarLeituraSheets(false);
+            }
+        } catch(e) {}
+    }, 60000);
+
     setInterval(m3calcTickRelogioAutomatico, 1000);
 </script>
