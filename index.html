@@ -15521,6 +15521,16 @@ function m3calcToggleMenuShareConta(event) {
         rootContainer.addEventListener('scroll', m3calcVerificarStickyHeader, { passive: true });
     }
 
+    // Permite rolar horizontalmente as linhas de chips de Momento da Medição usando a rodinha do mouse no PC
+    document.querySelectorAll('.m3calc-momento-chips-scroll').forEach(el => {
+        el.addEventListener('wheel', function (e) {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && this.scrollWidth > this.clientWidth) {
+                e.preventDefault();
+                this.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+    });
+
     // Inicializa idioma, tema, fullscreen, auto-migração e badges ao carregar
     m3calcInitIdioma();
     m3calcInitTema();
