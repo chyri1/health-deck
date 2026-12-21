@@ -8321,6 +8321,7 @@ function m3calcToggleMenuShareConta(event) {
 
     function m3calcToggleModoEditarComida() {
         m3calc_food_edit_mode = !m3calc_food_edit_mode;
+        const smE = document.getElementById('m3calc_food_sort_menu'); if (smE) smE.classList.remove('m3calc-open');
         const btn = document.getElementById('m3calc_food_btn_edit_mode');
         if (btn) btn.classList.toggle('m3calc-active', m3calc_food_edit_mode);
         m3calcRenderizarListaSeletorComidaSheet();
@@ -8364,6 +8365,7 @@ function m3calcToggleMenuShareConta(event) {
         } catch(e) {}
         m3calcRenderizarMenuSortComida();
         m3calcRenderizarListaSeletorComidaSheet();
+        const sm = document.getElementById('m3calc_food_sort_menu'); if (sm) sm.classList.remove('m3calc-open');
     }
 
     function m3calcRenderizarMenuSortComida() {
@@ -8389,6 +8391,7 @@ function m3calcToggleMenuShareConta(event) {
     function m3calcToggleModoVisualizacaoComida() {
         m3calc_food_view_grid = !m3calc_food_view_grid;
         try { localStorage.setItem('m3calc_food_view_grid', String(m3calc_food_view_grid)); } catch(e) {}
+        const smV = document.getElementById('m3calc_food_sort_menu'); if (smV) smV.classList.remove('m3calc-open');
         const ico = document.getElementById('m3calc_food_ico_view_mode');
         if (ico) ico.textContent = m3calc_food_view_grid ? 'view_list' : 'grid_view';
         m3calcRenderizarListaSeletorComidaSheet();
@@ -8614,7 +8617,7 @@ function m3calcToggleMenuShareConta(event) {
         };
         const getSyncIco = (customObj) => {
             if (!customObj) return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-local" title="' + m3calcT('comida_local_title') + '">smartphone</span>';
-            if (customObj.syncedSheets) return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-ok" title="' + m3calcT('comida_sync_ok_title') + '">cloud_done</span>';
+            if (customObj.syncedSheets || customObj.synced || customObj.origemNuvem) return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-ok" title="' + m3calcT('comida_sync_ok_title') + '">cloud_done</span>';
             return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-pend" title="' + m3calcT('comida_sync_pend_title') + '">cloud_upload</span>';
         };
 
@@ -15928,6 +15931,21 @@ function m3calcToggleMenuShareConta(event) {
                 this.scrollLeft += e.deltaY;
             }
         }, { passive: false });
+    });
+
+    // Fecha menu de ordenação de comidas e cancela confirmação do FAB ao clicar fora
+    document.addEventListener('click', function (e) {
+        const sortMenu = document.getElementById('m3calc_food_sort_menu');
+        if (sortMenu && sortMenu.classList.contains('m3calc-open')) {
+            if (!e.target.closest('.m3calc-food-sort-wrap')) {
+                sortMenu.classList.remove('m3calc-open');
+            }
+        }
+        if (typeof m3calc_fab_armado !== 'undefined' && m3calc_fab_armado) {
+            if (!e.target.closest('#m3calc_bottom_fab') && !e.target.closest('#m3calc_fab_account_pill')) {
+                m3calcResetarFabSalvar();
+            }
+        }
     });
 
     // Inicializa idioma, tema, fullscreen, auto-migração e badges ao carregar
