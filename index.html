@@ -8382,6 +8382,7 @@ function m3calcToggleMenuShareConta(event) {
             const ico = dir === 'asc' ? 'arrow_downward' : 'arrow_upward';
             const dirLbl = dir === 'asc' ? o.ascTxt : o.descTxt;
             return `<button type="button" class="m3calc-food-sort-opt ${ativo ? 'm3calc-active' : ''}" onclick="m3calcSelecionarSortComida('${o.id}')">` +
+            return `<button type="button" class="m3calc-food-sort-opt ${ativo ? 'm3calc-active' : ''}" onclick="m3calcSelecionarSortComida('${o.id}')">` +
                 '<span>' + o.label + '</span>' +
                 '<span class="m3calc-food-sort-dir-pill">' + (ativo ? dirLbl + ' ' : '') + '<span class="material-symbols-outlined" style="font-size:15px;">' + ico + '</span></span>' +
             '</button>';
@@ -8616,7 +8617,7 @@ function m3calcToggleMenuShareConta(event) {
             return pct < 10 ? 'm3calc-dens-low' : (pct < 22 ? 'm3calc-dens-med' : 'm3calc-dens-high');
         };
         const nomesSyncedSet = (typeof m3calcObterNomesComidasSincronizadas === 'function')
-            ? new Set(m3calcObterNomesComidasSincronizadas().map(n => String(n || '').trim().toLowerCase()))
+            ? new Set(Array.from(m3calcObterNomesComidasSincronizadas() || []).map(n => String(n || '').trim().toLowerCase()))
             : new Set();
         const temSheetsCfg = (typeof m3calcObterConfigSheets === 'function') && !!(m3calcObterConfigSheets().scriptUrl);
         const getSyncIco = (al, customObj) => {
@@ -8629,7 +8630,7 @@ function m3calcToggleMenuShareConta(event) {
                 return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-ok" title="' + m3calcT('comida_sync_ok_title') + '">cloud_done</span>';
             }
             const nomeEsc = encodeURIComponent(al.nome);
-            return '<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-pend" style="cursor:pointer;" title="' + m3calcT('comida_sync_pend_title') + '" onclick="event.stopPropagation(); m3calcEnviarComidaIndividualAoSheets(\'' + nomeEsc + '\')">cloud_upload</span>';
+            return `<span class="material-symbols-outlined m3calc-food-sync-ico m3calc-food-sync-pend" style="cursor:pointer;" title="${m3calcT('comida_sync_pend_title')}" onclick="event.stopPropagation(); m3calcEnviarComidaIndividualAoSheets('${nomeEsc}')">cloud_upload</span>`;
         };
 
         if (!m3calc_food_view_grid) {
