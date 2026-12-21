@@ -8419,7 +8419,8 @@ function m3calcToggleMenuShareConta(event) {
         const nomeEl = document.getElementById('m3calc_ff_nome');
         const porcaoEl = document.getElementById('m3calc_ff_porcao');
         const carboEl = document.getElementById('m3calc_ff_carbo');
-        if (nomeEl) nomeEl.value = al ? al.nome : '';
+        const buscaAtual = (!al) ? (document.getElementById('m3calc_food_sheet_search')?.value || '').trim() : '';
+        if (nomeEl) nomeEl.value = al ? al.nome : buscaAtual;
         if (porcaoEl) porcaoEl.value = al ? (al.porcaoReferencia || al.porcaoGramas || '') : '';
         if (carboEl) carboEl.value = al ? (al.carboidratosPorcao !== undefined ? al.carboidratosPorcao : '') : '';
         m3calcDefinirUnidadeFormComida(al && al.unidade && al.unidade !== 'g' ? 'un' : 'g');
@@ -8427,7 +8428,8 @@ function m3calcToggleMenuShareConta(event) {
         dlg.style.opacity = '1';
         dlg.style.visibility = 'visible';
         dlg.style.pointerEvents = 'auto';
-        if (nomeEl) setTimeout(() => nomeEl.focus(), 80);
+        if (buscaAtual && porcaoEl) setTimeout(() => porcaoEl.focus(), 80);
+        else if (nomeEl) setTimeout(() => nomeEl.focus(), 80);
     }
 
     function m3calcFecharFormComidaPopup() {
@@ -8485,6 +8487,14 @@ function m3calcToggleMenuShareConta(event) {
         localStorage.setItem('m3calc_comidas_personalizadas', JSON.stringify(salvos));
         M3CALC_TABELA_ALIMENTOS = m3calcCarregarListaAlimentos();
         if (typeof m3calcAtualizarTodosSelects === 'function') m3calcAtualizarTodosSelects();
+        // Exibe imediatamente na lista como pendente (cloud_upload), igual ao histórico
+        const searchInp = document.getElementById('m3calc_food_sheet_search');
+        if (searchInp && searchInp.value.trim()) {
+            searchInp.value = '';
+            const clrB = document.getElementById('m3calc_food_search_clear_btn');
+            if (clrB) clrB.style.display = 'none';
+        }
+        m3calcRenderizarListaSeletorComidaSheet();
 
         // Envia ao Google Sheets todas as comidas pendentes (evita perda ao adicionar várias seguidas) e ressincroniza com o DB
         try {
