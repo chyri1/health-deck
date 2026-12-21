@@ -8372,7 +8372,7 @@ function m3calcToggleMenuShareConta(event) {
         const menu = document.getElementById('m3calc_food_sort_menu');
         if (!menu) return;
         const opts = [
-            { id: 'nome', label: m3calcT('food_sort_nome'), ascTxt: 'A–Z', descTxt: 'Z–A' },
+            { id: 'nome', label: m3calcT('food_sort_nome'), ascTxt: 'A\u2013Z', descTxt: 'Z\u2013A' },
             { id: 'cho', label: m3calcT('food_sort_cho'), ascTxt: m3calcT('food_sort_menor_maior'), descTxt: m3calcT('food_sort_maior_menor') },
             { id: 'data', label: m3calcT('food_sort_data'), ascTxt: m3calcT('food_sort_mais_novos'), descTxt: m3calcT('food_sort_mais_velhos') }
         ];
@@ -8381,7 +8381,6 @@ function m3calcToggleMenuShareConta(event) {
             const dir = ativo ? m3calc_food_sort_dir : 'asc';
             const ico = dir === 'asc' ? 'arrow_downward' : 'arrow_upward';
             const dirLbl = dir === 'asc' ? o.ascTxt : o.descTxt;
-            return `<button type="button" class="m3calc-food-sort-opt ${ativo ? 'm3calc-active' : ''}" onclick="m3calcSelecionarSortComida('${o.id}')">` +
             return `<button type="button" class="m3calc-food-sort-opt ${ativo ? 'm3calc-active' : ''}" onclick="m3calcSelecionarSortComida('${o.id}')">` +
                 '<span>' + o.label + '</span>' +
                 '<span class="m3calc-food-sort-dir-pill">' + (ativo ? dirLbl + ' ' : '') + '<span class="material-symbols-outlined" style="font-size:15px;">' + ico + '</span></span>' +
