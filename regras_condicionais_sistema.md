@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Mapeamento e Identificação Histórica de Contas\n
+## 1. Mapeamento e Identificação Histórica de Contas
 ### Atualização (20/11/2026 - Vinculação por ID e Separação de Campos):
 - O banco online (sheetDados) agora armazena o ID da conta (ex: luana, gabriela, ou manual_...) ao invés do texto composto.
 - Na aba Contas, o ID serve de chave primária para puxar Nome (Dra. Luana), Data da Prescrição (19/11/2026), Meta, FS e CHO.
