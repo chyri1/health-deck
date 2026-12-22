@@ -6249,21 +6249,47 @@
     
     var lastRowD = sheetDados.getLastRow();
     var idsExistentes = {};
+    var mapaLinhaPorId = {};
     if (lastRowD > 1) {
       var idsCol = sheetDados.getRange(2, 1, lastRowD - 1, 1).getValues();
       for (var k = 0; k < idsCol.length; k++) {
         var idV = String(idsCol[k][0]).trim();
-        if (idV) idsExistentes[idV] = true;
+        if (idV) {
+          idsExistentes[idV] = true;
+          mapaLinhaPorId[idV] = k + 2;
+        }
       }
     }
     
     var adicionados = 0;
+    var atualizadosFaltantes = 0;
     var itensAdicionadosLog = [];
     rows.forEach(function(item) {
       if (!item || typeof item !== "object") return;
       var itemId = String(item.id || item.timestamp || "").trim();
       if (!itemId) return;
-      if (idsExistentes[itemId]) return;
+      var insRapFinal = String(item.insulinaRapida || "").trim() || "Lispro";
+      if (idsExistentes[itemId]) {
+        // Preenche colunas faltantes (PA / Tipo de Insulina) na linha existente sem duplicar
+        var rowNumEx = mapaLinhaPorId[itemId];
+        if (rowNumEx) {
+          var rngExtra = sheetDados.getRange(rowNumEx, 15, 1, 4);
+          var valsExtra = rngExtra.getValues()[0];
+          var mudouExtra = false;
+          if (!valsExtra[0] && item.paSistolica) { valsExtra[0] = item.paSistolica; mudouExtra = true; }
+          if (!valsExtra[1] && item.paDiastolica) { valsExtra[1] = item.paDiastolica; mudouExtra = true; }
+          if (!valsExtra[2] && item.paPulso) { valsExtra[2] = item.paPulso; mudouExtra = true; }
+          if ((!valsExtra[3] || String(valsExtra[3]).trim() === "Lispro") && insRapFinal !== "Lispro") {
+            valsExtra[3] = insRapFinal;
+            mudouExtra = true;
+          }
+          if (mudouExtra) {
+            rngExtra.setValues([valsExtra]);
+            atualizadosFaltantes++;
+          }
+        }
+        return;
+      }
       
       var alimentosStr = "";
       if (Array.isArray(item.alimentos) && item.alimentos.length > 0) {
@@ -6276,7 +6302,6 @@
       var dataFinal = dataObj && !isNaN(dataObj.getTime()) ? dataObj : (item.dataHoraFormatada || (item.data + " às " + item.horario));
       
       var contaIdFinal = String(item.contaId || item.conta || "padrao").trim();
-      var insRapFinal = String(item.insulinaRapida || "").trim() || "Lispro";
 
       sheetDados.appendRow([
         itemId, dataFinal, item.glicemia !== undefined ? item.glicemia : "",
@@ -6310,6 +6335,8 @@
     // Registra LOG de auditoria para cada ação executada (com JSON completo das medições)
     if (adicionados > 0) {
       sheetLog.appendRow([agora, "REGISTRO / ADIÇÃO", "Adicionou " + adicionados + " nova(s) medição(ões)", aparelho, JSON.stringify(itensAdicionadosLog)]);
+    } else if (atualizadosFaltantes > 0) {
+      sheetLog.appendRow([agora, "ATUALIZAÇÃO", "Completou dados faltantes (PA/Insulina) em " + atualizadosFaltantes + " medição(ões) existente(s)", aparelho, ""]);
     } else if (rows.length > 0) {
       sheetLog.appendRow([agora, "SINCRONIZAÇÃO", "Sincronizou banco local (" + rows.length + " registro(s) já existentes mantidos sem duplicar)", aparelho, ""]);
     }
@@ -13757,6 +13784,9 @@ function doGet(e) {
         m3calcDefinirStatusSyncAnimacao(false);
     }
 
+    // [AI CHECKLIST] Ao adicionar qualquer novo campo de medição, garanta que ele esteja em:
+    // 1) m3calcProcessar (storage local) 2) TODOS os payloads POST para o .gs (aqui + lotes)
+    // 3) .gs doPost/doGet + gsVersion 4) Backup JSON Export/Import 5) Relatórios CSV/XLSX/PDF/HTML/PNG
     // Enviar dados para o Google Sheets via Apps Script Web App
     async function m3calcEnviarItemParaSheets(item) {
         const config = m3calcObterConfigSheets();
