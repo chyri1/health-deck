@@ -9237,6 +9237,14 @@ function doGet(e) {
         } else {
             localStorage.setItem('m3calc_alimentos_personalizados', JSON.stringify(salvos));
         }
+        // Se estava na blacklist de excluídas (ex: readicionada no futuro), remove da blacklist para sincronizar normalmente
+        try {
+            const bkl = JSON.parse(localStorage.getItem('m3calc_comidas_excluidas_blacklist') || '[]');
+            const bklFiltrada = bkl.filter(x => String(x || '').trim().toLowerCase() !== nome.toLowerCase());
+            if (bklFiltrada.length !== bkl.length) {
+                localStorage.setItem('m3calc_comidas_excluidas_blacklist', JSON.stringify(bklFiltrada));
+            }
+        } catch (eBklReadd) { }
         M3CALC_TABELA_ALIMENTOS = m3calcCarregarListaAlimentos();
         if (typeof m3calcAtualizarTodosSelects === 'function') m3calcAtualizarTodosSelects();
         // Exibe imediatamente na lista como pendente (cloud_upload), mantendo a barra de busca intacta
@@ -12376,15 +12384,18 @@ function doGet(e) {
             m3calcMarcarComidaSincronizada(fc.nome);
 
             const novoItem = {
+                id: fc.id || undefined,
                 nome: fc.nome,
                 porcaoReferencia: fc.porcaoReferencia || fc.porcaoGramas || 100,
                 porcaoGramas: fc.porcaoGramas || fc.porcaoReferencia || 100,
                 unidade: fc.unidade || 'g',
-                carboidratosPorcao: parseFloat(fc.carboidratosPorcao) || 0
+                carboidratosPorcao: parseFloat(fc.carboidratosPorcao) || 0,
+                syncedSheets: true
             };
 
             if (mapaSalvos.has(nomeNorm)) {
                 const idx = mapaSalvos.get(nomeNorm);
+                if (!novoItem.id && salvos[idx] && salvos[idx].id) novoItem.id = salvos[idx].id;
                 salvos[idx] = Object.assign({}, salvos[idx], novoItem);
                 atualizou++;
             } else {
@@ -12394,19 +12405,46 @@ function doGet(e) {
             }
         });
 
-        if (adicionou > 0 || atualizou > 0) {
+        // Remove localmente comidas que JÁ estavam sincronizadas no DB mas foram apagadas na planilha ou em outro dispositivo
+        const nomesDb = new Set(listaComidas.map(c => (c.nome || '').trim().toLowerCase()));
+        const idsDb = new Set(listaComidas.map(c => String(c.id || '').trim().toLowerCase()).filter(Boolean));
+        const nomesJaSyncSet = (typeof m3calcObterNomesComidasSincronizadas === 'function')
+            ? new Set(Array.from(m3calcObterNomesComidasSincronizadas() || []).map(n => String(n || '').trim().toLowerCase()))
+            : new Set();
+
+        let removidasRemotamente = 0;
+        salvos = salvos.filter(c => {
+            const cNomeLow = (c.nome || '').trim().toLowerCase();
+            const cIdLow = String(c.id || '').trim().toLowerCase();
+            const estaNoDb = nomesDb.has(cNomeLow) || (cIdLow && idsDb.has(cIdLow));
+            if (estaNoDb) return true;
+            // Se já tinha sido sincronizada antes (syncedSheets === true ou estava no registro de sincronizadas) e sumiu do DB, remove localmente
+            if (c.syncedSheets === true || (c.syncedSheets !== false && nomesJaSyncSet.has(cNomeLow))) {
+                if (typeof m3calcDesmarcarComidaSincronizada === 'function') m3calcDesmarcarComidaSincronizada(c.nome);
+                removidasRemotamente++;
+                return false;
+            }
+            return true;
+        });
+
+        if (adicionou > 0 || atualizou > 0 || removidasRemotamente > 0) {
             m3calcSalvarPersonalizadosNoStorage(salvos);
             M3CALC_TABELA_ALIMENTOS = m3calcCarregarListaAlimentos();
             m3calcAtualizarTodosSelects();
         }
         m3calcRenderizarGerenciador();
+        if (typeof m3calcRenderizarListaSeletorComidaSheet === 'function') m3calcRenderizarListaSeletorComidaSheet();
 
-        // Envia para o DB caso haja comidas personalizadas locais que ainda não existam no DB
+        // Envia para o DB APENAS comidas locais realmente pendentes (syncedSheets === false) que ainda não existam no DB
         try {
             const config = m3calcObterConfigSheets();
             if (config.scriptUrl) {
-                const nomesDb = new Set(listaComidas.map(c => (c.nome || '').trim().toLowerCase()));
-                const comidasLocaisNaoNoDb = salvos.filter(c => !nomesDb.has((c.nome || '').trim().toLowerCase()));
+                const comidasLocaisNaoNoDb = salvos.filter(c => {
+                    const cNomeLow = (c.nome || '').trim().toLowerCase();
+                    const cIdLow = String(c.id || '').trim().toLowerCase();
+                    const estaNoDb = nomesDb.has(cNomeLow) || (cIdLow && idsDb.has(cIdLow));
+                    return !estaNoDb && c.syncedSheets === false;
+                });
                 if (comidasLocaisNaoNoDb.length > 0) {
                     let urlPost = config.scriptUrl.trim();
                     if (urlPost.includes('/edit')) urlPost = urlPost.split('/edit')[0] + '/exec';
@@ -12416,8 +12454,11 @@ function doGet(e) {
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             acao: 'add',
+                            data: [],
                             comidas: comidasLocaisNaoNoDb.map(c => ({
+                                id: c.id || '',
                                 nome: c.nome,
+                                nomeAnterior: c.nomeAnterior,
                                 porcaoReferencia: c.porcaoReferencia || c.porcaoGramas || 100,
                                 unidade: c.unidade || 'g',
                                 carboidratosPorcao: c.carboidratosPorcao || 0,
@@ -12426,8 +12467,13 @@ function doGet(e) {
                             dispositivo: m3calcObterInfoAparelho()
                         })
                     }).then(() => {
-                        comidasLocaisNaoNoDb.forEach(c => m3calcMarcarComidaSincronizada(c.nome));
+                        comidasLocaisNaoNoDb.forEach(c => {
+                            c.syncedSheets = true;
+                            m3calcMarcarComidaSincronizada(c.nome);
+                        });
+                        m3calcSalvarPersonalizadosNoStorage(salvos);
                         m3calcRenderizarGerenciador();
+                        if (typeof m3calcRenderizarListaSeletorComidaSheet === 'function') m3calcRenderizarListaSeletorComidaSheet();
                     }).catch(e => console.warn("Erro ao sincronizar comidas locais com DB:", e));
                 }
             }
