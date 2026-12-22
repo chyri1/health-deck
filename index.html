@@ -6258,6 +6258,7 @@
     }
     
     var adicionados = 0;
+    var itensAdicionadosLog = [];
     rows.forEach(function(item) {
       if (!item || typeof item !== "object") return;
       var itemId = String(item.id || item.timestamp || "").trim();
@@ -6275,6 +6276,7 @@
       var dataFinal = dataObj && !isNaN(dataObj.getTime()) ? dataObj : (item.dataHoraFormatada || (item.data + " às " + item.horario));
       
       var contaIdFinal = String(item.contaId || item.conta || "padrao").trim();
+      var insRapFinal = String(item.insulinaRapida || "").trim() || "Lispro";
 
       sheetDados.appendRow([
         itemId, dataFinal, item.glicemia !== undefined ? item.glicemia : "",
@@ -6283,9 +6285,17 @@
         item.doseTotal !== undefined ? item.doseTotal : "", item.doseCorrecao || item.correcaoAplicada || "",
         item.cho !== undefined ? item.cho : "", item.doseCho !== undefined ? item.doseCho : "",
         item.glargina || "", item.lispro || "", alimentosStr, item.observacao || "", contaIdFinal,
-        item.paSistolica || "", item.paDiastolica || "", item.paPulso || "", item.insulinaRapida || "Lispro"
+        item.paSistolica || "", item.paDiastolica || "", item.paPulso || "", insRapFinal
       ]);
       adicionados++;
+      itensAdicionadosLog.push({
+        id: itemId, data: item.dataHoraFormatada || String(dataFinal), glicemia: item.glicemia || "",
+        pa: (item.paSistolica && item.paDiastolica) ? (item.paSistolica + "/" + item.paDiastolica + (item.paPulso ? " (" + item.paPulso + "bpm)" : "")) : (item.paPulso ? (item.paPulso + "bpm") : ""),
+        momento: (item.momentoRefeicao || "") + (item.momentoTempo ? " • " + item.momentoTempo : ""),
+        sentimento: item.sentimento || "", doseTotal: item.doseTotal || "", cho: item.cho || "",
+        glargina: item.glargina || "", rapida: item.lispro || "", insulina: insRapFinal,
+        alimentos: alimentosStr, obs: item.observacao || "", conta: contaIdFinal
+      });
       if (itemId) idsExistentes[itemId] = true;
     });
 
@@ -6297,9 +6307,9 @@
       }
     }
     
-    // Registra LOG de auditoria para cada ação executada
+    // Registra LOG de auditoria para cada ação executada (com JSON completo das medições)
     if (adicionados > 0) {
-      sheetLog.appendRow([agora, "REGISTRO / ADIÇÃO", "Adicionou " + adicionados + " nova(s) medição(ões)", aparelho, ""]);
+      sheetLog.appendRow([agora, "REGISTRO / ADIÇÃO", "Adicionou " + adicionados + " nova(s) medição(ões)", aparelho, JSON.stringify(itensAdicionadosLog)]);
     } else if (rows.length > 0) {
       sheetLog.appendRow([agora, "SINCRONIZAÇÃO", "Sincronizou banco local (" + rows.length + " registro(s) já existentes mantidos sem duplicar)", aparelho, ""]);
     }
@@ -6438,8 +6448,8 @@ function doGet(e) {
 
       return ContentService.createTextOutput(JSON.stringify({
         status: "success",
-        gsVersion: "2.2",
-        capabilities: ["bp", "insulin_type", "contas_v2", "comidas", "comidas_id", "config_sync", "logs", "excluidos"],
+        gsVersion: "2.3",
+        capabilities: ["bp", "insulin_type", "contas_v2", "comidas", "comidas_id", "config_sync", "logs_full", "excluidos"],
         dados: listaDados,
         contas: listaContasDoDB,
         comidas: listaComidasDoDB,
@@ -13256,6 +13266,10 @@ function doGet(e) {
             doseCho: parseFloat(m3calcSanitizarNumeroSheets(item.doseCho)) || 0,
             glargina: parseFloat(m3calcSanitizarNumeroSheets(item.glargina)) || 0,
             lispro: parseFloat(m3calcSanitizarNumeroSheets(item.lispro)) || 0,
+            paSistolica: item.paSistolica || '',
+            paDiastolica: item.paDiastolica || '',
+            paPulso: item.paPulso || '',
+            insulinaRapida: m3calcObterNomeInsulinaRapidaItem(item),
             alimentos: item.alimentos || [],
             observacao: item.observacao || '',
             contaId: (m3calcObterInfoContaRegistro(item)).id,
@@ -13769,6 +13783,10 @@ function doGet(e) {
             doseCho: parseFloat(m3calcSanitizarNumeroSheets(item.doseCho)) || 0,
             glargina: parseFloat(m3calcSanitizarNumeroSheets(item.glargina)) || 0,
             lispro: parseFloat(m3calcSanitizarNumeroSheets(item.lispro)) || 0,
+            paSistolica: item.paSistolica || '',
+            paDiastolica: item.paDiastolica || '',
+            paPulso: item.paPulso || '',
+            insulinaRapida: m3calcObterNomeInsulinaRapidaItem(item),
             alimentos: item.alimentos || [],
             observacao: item.observacao || '',
             contaId: (m3calcObterInfoContaRegistro(item)).id,
@@ -13899,6 +13917,10 @@ function doGet(e) {
             doseCho: parseFloat(m3calcSanitizarNumeroSheets(item.doseCho)) || 0,
             glargina: parseFloat(m3calcSanitizarNumeroSheets(item.glargina)) || 0,
             lispro: parseFloat(m3calcSanitizarNumeroSheets(item.lispro)) || 0,
+            paSistolica: item.paSistolica || '',
+            paDiastolica: item.paDiastolica || '',
+            paPulso: item.paPulso || '',
+            insulinaRapida: m3calcObterNomeInsulinaRapidaItem(item),
             alimentos: item.alimentos || [],
             observacao: item.observacao || '',
             contaId: (m3calcObterInfoContaRegistro(item)).id,
