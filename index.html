@@ -7150,7 +7150,7 @@ function doGet(e) {
 
             <!-- 7. Checkbox Data e Hora Manual (Na aba de Notas, se ativado nas Configurações) -->
             <div id="m3calc_wrap_chk_data_hora"
-                style="display: none; flex-direction: column; gap: 8px; margin-top: 8px;">
+                style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
                 <div class="m3calc-check-box" onclick="document.getElementById('m3calc_chk_data_hora').click();">
                     <input type="checkbox" id="m3calc_chk_data_hora" onclick="event.stopPropagation();"
                         onchange="m3calcAlternarPainelDataHora(this.checked)">
@@ -17242,6 +17242,9 @@ function doGet(e) {
     m3calcInitTema();
     m3calcInitFullscreen();
     m3calcInitConfigDataHora();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', m3calcInitConfigDataHora);
+    }
     m3calcInitPreferenciasUI();
     m3calcAtualizarSubtituloApp();
     m3calcMigrarContasHistoricoLegado();
