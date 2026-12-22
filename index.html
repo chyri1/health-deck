@@ -9174,6 +9174,30 @@ function doGet(e) {
     let m3calc_food_sort_by = localStorage.getItem('m3calc_food_sort_by') || 'popular';
     let m3calc_food_sort_dir = localStorage.getItem('m3calc_food_sort_dir') || 'asc';
 
+    function m3calcParsearAlimentosDeString(raw) {
+        if (Array.isArray(raw)) return raw;
+        const txt = String(raw || '').trim();
+        if (!txt) return [];
+        return txt.split(/\s*\+\s*/).map(parte => {
+            const p = parte.trim();
+            if (!p) return null;
+            const m = p.match(/^(.+?)\s*\(([^()]*?):\s*([\d.,]+)\s*g?\)\s*$/i);
+            if (m) {
+                const nome = m[1].trim();
+                const qtdRaw = m[2].trim();
+                const cho = parseFloat(m[3].replace(',', '.')) || 0;
+                const mQtd = qtdRaw.match(/^([\d.,]+)\s*(.*)$/);
+                return {
+                    nome: nome,
+                    qtd: mQtd ? (parseFloat(mQtd[1].replace(',', '.')) || qtdRaw) : qtdRaw,
+                    unidade: mQtd && mQtd[2] ? mQtd[2].trim() : 'g',
+                    cho: cho
+                };
+            }
+            return { nome: p, qtd: '', unidade: '', cho: 0 };
+        }).filter(Boolean);
+    }
+
     function m3calcObterMapaPopularidadeComidas() {
         const mapa = new Map();
         const contarNome = (rawNome) => {
@@ -13039,6 +13063,9 @@ function doGet(e) {
                                         itemLocal.timestamp = Number(d.timestamp);
                                     }
                                     if (d.dataHoraISO) itemLocal.dataHoraISO = d.dataHoraISO;
+                                    if ((!Array.isArray(itemLocal.alimentos) || itemLocal.alimentos.length === 0) && d.alimentos) {
+                                        itemLocal.alimentos = m3calcParsearAlimentosDeString(d.alimentos);
+                                    }
                                     itemLocal.syncedSheets = true;
                                     itemLocal.origemNuvem = true;
                                 }
@@ -13118,7 +13145,7 @@ function doGet(e) {
                                 doseExata: m3calcSanitizarNumeroSheets(d.doseTotal),
                                 doseCorrecao: m3calcSanitizarNumeroSheets(d.doseCorrecao),
                                 cho: m3calcSanitizarNumeroSheets(d.cho),
-                                alimentos: Array.isArray(d.alimentos) ? d.alimentos : [],
+                                alimentos: m3calcParsearAlimentosDeString(d.alimentos),
                                 doseCho: m3calcSanitizarNumeroSheets(d.doseCho),
                                 glargina: parseFloat(m3calcSanitizarNumeroSheets(d.glargina)) || 0,
                                 lispro: parseFloat(m3calcSanitizarNumeroSheets(d.lispro)) || 0,
