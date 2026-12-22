@@ -9526,14 +9526,17 @@ function doGet(e) {
             return m3calc_food_sort_dir === 'desc' ? -cmp : cmp;
         });
 
-        const mostrarDataAdicao = (m3calc_food_sort_by === 'data');
+        const mostrarDataAdicao = (m3calc_food_sort_by === 'data' || m3calc_food_sort_by === 'popular');
         const fmtDataAdicao = (it) => {
-            if (!mostrarDataAdicao) return '';
+            if (m3calc_food_sort_by === 'popular') {
+                return ' \u2022 ' + getPopCount(it) + 'x';
+            }
+            if (m3calc_food_sort_by !== 'data') return '';
             if (it.customObj && it.customObj.dataAdicao) {
                 const d = new Date(Number(it.customObj.dataAdicao));
-                if (!isNaN(d.getTime())) return ' • ' + d.toLocaleDateString(m3calcObterLocaleIntl());
+                if (!isNaN(d.getTime())) return ' \u2022 ' + d.toLocaleDateString(m3calcObterLocaleIntl());
             }
-            return ' • ' + m3calcT('food_data_base');
+            return ' \u2022 ' + m3calcT('food_data_base');
         };
         listEl.className = m3calc_food_view_grid ? 'm3calc-food-grid-mode' : 'm3calc-food-list-mode';
 
