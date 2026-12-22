@@ -3432,19 +3432,19 @@
     .m3calc-momento-sug-btn {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        font-size: 0.73rem;
-        font-weight: 600;
-        color: var(--m3-pri);
-        background: var(--m3-pri-cnt);
-        border: 1px dashed var(--m3-pri);
-        border-radius: 999px;
-        padding: 3px 10px;
-        margin-bottom: 6px;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border-radius: 50%;
+        color: var(--m3-on-pri);
+        background: var(--m3-pri);
+        border: none;
         cursor: pointer;
+        flex-shrink: 0;
         transition: opacity 0.15s ease, transform 0.12s ease;
     }
-    .m3calc-momento-sug-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .m3calc-momento-sug-btn:hover { opacity: 0.9; transform: scale(1.06); }
 
     /* Grid de aplicações (Glargina, Lispro, Correção) */
     .m3calc-glic-grid {
@@ -7083,20 +7083,20 @@ function doGet(e) {
 
             <!-- 2. Momento da Medição (Refeição/Situação + Tempo) -->
             <div class="m3calc-group">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px;">
-                    <label class="m3calc-label" style="margin-bottom: 0;">
-                        <span class="material-symbols-outlined" style="font-size: 16px;">schedule</span>
-                        <span data-i18n="main_momento_label">Momento da medição</span>
-                    </label>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <label class="m3calc-label" style="margin-bottom: 0;">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">schedule</span>
+                            <span data-i18n="main_momento_label">Momento da medição</span>
+                        </label>
+                        <button type="button" id="m3calc_momento_sug_btn" class="m3calc-momento-sug-btn"
+                            onclick="m3calcAplicarSugestaoMomentoHorario()" title="Sugerido agora">
+                            <span class="material-symbols-outlined" style="font-size: 15px;">auto_awesome</span>
+                        </button>
+                    </div>
                     <span id="m3calc_momento_live_badge"
-                        style="display: none; font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--m3-pri-cnt); color: var(--m3-pri); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%;"></span>
+                        style="display: none; font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--m3-pri-cnt); color: var(--m3-pri); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52%;"></span>
                 </div>
-
-                <!-- Sugestão inteligente pelo horário atual -->
-                <button type="button" id="m3calc_momento_sug_btn" class="m3calc-momento-sug-btn" onclick="m3calcAplicarSugestaoMomentoHorario()">
-                    <span class="material-symbols-outlined" style="font-size: 14px;">auto_awesome</span>
-                    <span id="m3calc_momento_sug_txt">Sugerido agora</span>
-                </button>
 
                 <!-- Linha 1: Refeição / Situação do dia -->
                 <div class="m3calc-momento-chips-scroll" id="m3calc_chips_momento_refeicao">
@@ -7768,12 +7768,12 @@ function doGet(e) {
     }
 
     function m3calcAtualizarSugestaoMomentoHorario() {
-        const txtEl = document.getElementById('m3calc_momento_sug_txt');
-        if (!txtEl) return;
+        const btnEl = document.getElementById('m3calc_momento_sug_btn');
+        if (!btnEl) return;
         const sug = m3calcObterSugestaoMomentoHorario();
         const rT = (typeof m3calcTraduzirMomentoParte === 'function') ? m3calcTraduzirMomentoParte(sug.ref) : sug.ref;
         const tT = (typeof m3calcTraduzirMomentoParte === 'function') ? m3calcTraduzirMomentoParte(sug.tmp) : sug.tmp;
-        txtEl.textContent = m3calcT('momento_sugerido_agora', { texto: rT + ' \u2022 ' + tT });
+        btnEl.title = m3calcT('momento_sugerido_agora', { texto: rT + ' \u2022 ' + tT });
     }
 
     function m3calcAplicarSugestaoMomentoHorario() {
