@@ -3324,60 +3324,74 @@
         overflow: visible !important;
     }
 
-    /* Escala de Sentimento (1 a 5) */
+    /* Escala de Sentimento (1 a 5 — Cápsula Liquid Glass Deslizante) */
     .m3calc-feeling-card {
-        background-color: var(--m3-food-bg);
-        border: 1px solid var(--m3-border);
-        border-radius: 16px;
-        padding: 12px 14px;
-        margin-top: 4px;
+        background-color: transparent;
+        border: none;
+        padding: 2px 0 0;
+        margin-top: 2px;
     }
 
     .m3calc-feeling-scale {
-        display: flex;
-        justify-content: space-between;
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
         align-items: center;
-        gap: 8px;
-        margin-bottom: 8px;
+        padding: 4px;
+        margin-bottom: 6px;
+        border-radius: 999px;
+        background: var(--m3-cnt-high);
+        border: 1px solid var(--m3-out-var);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .m3calc-feeling-indicator {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 4px;
+        width: calc(20% - 1.6px);
+        border-radius: 999px;
+        background: var(--m3-surf);
+        border: 1px solid var(--m3-pri);
+        box-shadow: 0 3px 10px rgba(0, 100, 148, 0.18);
+        pointer-events: none;
+        opacity: 0;
+        transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease;
     }
 
     .m3calc-feeling-btn {
-        flex: 1;
-        height: 44px;
-        border-radius: 12px;
-        border: 1.5px solid var(--m3-out-var);
-        background: var(--m3-input-bg);
-        color: var(--m3-on-surf);
-        font-size: 1.05rem;
-        font-weight: 700;
+        position: relative;
+        z-index: 1;
+        height: 40px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: var(--m3-out);
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: color 0.18s ease, transform 0.16s ease;
         outline: none;
     }
 
     .m3calc-feeling-btn:hover {
-        background-color: var(--m3-cnt-high);
-        border-color: var(--m3-pri);
+        color: var(--m3-pri);
     }
 
     .m3calc-feeling-btn.m3calc-selected {
-        background-color: var(--m3-pri) !important;
-        color: var(--m3-on-pri) !important;
-        border-color: var(--m3-pri) !important;
-        box-shadow: 0 2px 8px rgba(0, 100, 149, 0.3);
-        transform: scale(1.05);
+        color: var(--m3-pri) !important;
+        transform: scale(1.08);
     }
 
     .m3calc-feeling-labels {
         display: flex;
         justify-content: space-between;
-        font-size: 0.76rem;
+        font-size: 0.72rem;
         font-weight: 600;
         color: var(--m3-out);
-        padding: 0 4px;
+        padding: 0 10px;
     }
 
     /* Grid de aplicações (Glargina, Lispro, Correção) */
@@ -7072,24 +7086,39 @@ function doGet(e) {
                 </div>
             </div>
 
-            <!-- 3. Se sentindo (Escala 1 a 5) -->
+            <!-- 3. Se sentindo (Escala 1 a 5 — Cápsula Liquid Glass) -->
             <div class="m3calc-group">
-                <label class="m3calc-label">
-                    <span class="material-symbols-outlined" style="font-size: 16px;">sentiment_satisfied</span>
-                    <span data-i18n="main_sentindo_label">Se sentindo</span>
-                </label>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;">
+                    <label class="m3calc-label" style="margin-bottom: 0;">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">sentiment_satisfied</span>
+                        <span data-i18n="main_sentindo_label">Se sentindo</span>
+                    </label>
+                    <span id="m3calc_feeling_live_badge"
+                        style="display: none; font-size: 0.73rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--m3-pri-cnt); color: var(--m3-pri);"></span>
+                </div>
                 <div class="m3calc-feeling-card">
                     <div class="m3calc-feeling-scale">
+                        <div id="m3calc_feeling_indicator" class="m3calc-feeling-indicator"></div>
                         <button type="button" class="m3calc-feeling-btn" data-feeling="1"
-                            onclick="m3calcSelecionarSentimento(1)">1</button>
+                            onclick="m3calcSelecionarSentimento(1)" aria-label="1">
+                            <span class="material-symbols-outlined" style="font-size: 22px;">sentiment_very_dissatisfied</span>
+                        </button>
                         <button type="button" class="m3calc-feeling-btn" data-feeling="2"
-                            onclick="m3calcSelecionarSentimento(2)">2</button>
+                            onclick="m3calcSelecionarSentimento(2)" aria-label="2">
+                            <span class="material-symbols-outlined" style="font-size: 22px;">sentiment_dissatisfied</span>
+                        </button>
                         <button type="button" class="m3calc-feeling-btn" data-feeling="3"
-                            onclick="m3calcSelecionarSentimento(3)">3</button>
+                            onclick="m3calcSelecionarSentimento(3)" aria-label="3">
+                            <span class="material-symbols-outlined" style="font-size: 22px;">sentiment_neutral</span>
+                        </button>
                         <button type="button" class="m3calc-feeling-btn" data-feeling="4"
-                            onclick="m3calcSelecionarSentimento(4)">4</button>
+                            onclick="m3calcSelecionarSentimento(4)" aria-label="4">
+                            <span class="material-symbols-outlined" style="font-size: 22px;">sentiment_satisfied</span>
+                        </button>
                         <button type="button" class="m3calc-feeling-btn" data-feeling="5"
-                            onclick="m3calcSelecionarSentimento(5)">5</button>
+                            onclick="m3calcSelecionarSentimento(5)" aria-label="5">
+                            <span class="material-symbols-outlined" style="font-size: 22px;">sentiment_very_satisfied</span>
+                        </button>
                     </div>
                     <div class="m3calc-feeling-labels">
                         <span data-i18n="sent_1">Muito mal</span>
@@ -7795,6 +7824,21 @@ function doGet(e) {
             const v = parseInt(btn.getAttribute('data-feeling'), 10);
             btn.classList.toggle('m3calc-selected', v === m3calc_glic_sentimento);
         });
+        const ind = document.getElementById('m3calc_feeling_indicator');
+        const badge = document.getElementById('m3calc_feeling_live_badge');
+        if (m3calc_glic_sentimento && m3calc_glic_sentimento >= 1 && m3calc_glic_sentimento <= 5) {
+            if (ind) {
+                ind.style.opacity = '1';
+                ind.style.transform = `translateX(${(m3calc_glic_sentimento - 1) * 100}%)`;
+            }
+            if (badge) {
+                badge.textContent = m3calcObterRotuloSentimento(m3calc_glic_sentimento);
+                badge.style.display = 'inline-block';
+            }
+        } else {
+            if (ind) ind.style.opacity = '0';
+            if (badge) badge.style.display = 'none';
+        }
     }
 
     function m3calcObterRotuloSentimento(valor) {
