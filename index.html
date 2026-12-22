@@ -7220,7 +7220,7 @@ function doGet(e) {
                             </button>
                         </div>
 
-                        <div class="m3calc-total-pill">
+                        <div id="m3calc_total_cho_pill" class="m3calc-total-pill" style="display: none;">
                             <span data-i18n="main_total_cho_calc">Total de carboidratos calculado:</span>
                             <strong id="m3calc_lbl_total_cho" style="color: var(--m3-pri); font-size: 1rem;">0.0
                                 g</strong>
@@ -11211,7 +11211,10 @@ function doGet(e) {
 
     function m3calcAtualizarTotalAlimentos() {
         const total = m3calcObterTotalChoAlimentos();
-        document.getElementById('m3calc_lbl_total_cho').textContent = `${total.toFixed(1)} g`;
+        const lbl = document.getElementById('m3calc_lbl_total_cho');
+        if (lbl) lbl.textContent = `${total.toFixed(1)} g`;
+        const pill = document.getElementById('m3calc_total_cho_pill');
+        if (pill) pill.style.display = total > 0 ? 'flex' : 'none';
     }
 
     function m3calcProcessar() {
