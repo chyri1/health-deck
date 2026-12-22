@@ -14759,7 +14759,7 @@ function doGet(e) {
 
     // Destaque do card no Histórico (Modo Legado + Ordem Personalizável)
     function m3calcObterConfigDestaqueHistorico() {
-        const padrao = { legado: true, ordem: ['glicemia', 'pressao', 'dose'] };
+        const padrao = { legado: false, ordem: ['glicemia', 'pressao', 'dose'] };
         try {
             const raw = localStorage.getItem('m3calc_hist_destaque_config');
             if (!raw) return padrao;
@@ -14767,7 +14767,7 @@ function doGet(e) {
             const validos = ['glicemia', 'pressao', 'dose'];
             const ord = Array.isArray(parsed.ordem) ? parsed.ordem.filter(k => validos.includes(k)) : [];
             validos.forEach(k => { if (!ord.includes(k)) ord.push(k); });
-            return { legado: parsed.legado !== false, ordem: ord };
+            return { legado: parsed.legado === true, ordem: ord };
         } catch (e) {
             return padrao;
         }
@@ -15324,7 +15324,13 @@ function doGet(e) {
                 idioma: localStorage.getItem('m3calc_idioma') || 'auto',
                 permitirDataHora: localStorage.getItem('m3calc_permitir_data_hora') !== 'false',
                 fullscreen: localStorage.getItem('m3calc_fullscreen') === 'true',
-                contaSelecionada: localStorage.getItem('m3calc_conta_selecionada') || 'padrao'
+                contaSelecionada: localStorage.getItem('m3calc_conta_selecionada') || 'padrao',
+                semAnimacoes: localStorage.getItem('m3calc_sem_animacoes') === 'true',
+                semDuplaConfirmacao: localStorage.getItem('m3calc_sem_dupla_confirmacao') === 'true',
+                histDestaque: m3calcObterConfigDestaqueHistorico(),
+                foodSortBy: localStorage.getItem('m3calc_food_sort_by') || 'popular',
+                foodSortDir: localStorage.getItem('m3calc_food_sort_dir') || 'asc',
+                foodViewGrid: localStorage.getItem('m3calc_food_view_grid') === 'true'
             };
         }
 
@@ -15540,6 +15546,25 @@ function doGet(e) {
                     if (dados.configuracoes.contaSelecionada) {
                         localStorage.setItem('m3calc_conta_selecionada', dados.configuracoes.contaSelecionada);
                     }
+                    if (dados.configuracoes.semAnimacoes !== undefined) {
+                        localStorage.setItem('m3calc_sem_animacoes', dados.configuracoes.semAnimacoes ? 'true' : 'false');
+                    }
+                    if (dados.configuracoes.semDuplaConfirmacao !== undefined) {
+                        localStorage.setItem('m3calc_sem_dupla_confirmacao', dados.configuracoes.semDuplaConfirmacao ? 'true' : 'false');
+                    }
+                    if (dados.configuracoes.histDestaque && typeof dados.configuracoes.histDestaque === 'object') {
+                        m3calcSalvarConfigDestaqueHistorico(dados.configuracoes.histDestaque);
+                    }
+                    if (dados.configuracoes.foodSortBy) {
+                        localStorage.setItem('m3calc_food_sort_by', dados.configuracoes.foodSortBy);
+                    }
+                    if (dados.configuracoes.foodSortDir) {
+                        localStorage.setItem('m3calc_food_sort_dir', dados.configuracoes.foodSortDir);
+                    }
+                    if (dados.configuracoes.foodViewGrid !== undefined) {
+                        localStorage.setItem('m3calc_food_view_grid', dados.configuracoes.foodViewGrid ? 'true' : 'false');
+                    }
+                    if (typeof m3calcInitPreferenciasUI === 'function') m3calcInitPreferenciasUI();
                 }
                 m3calcAtualizarCardsContasConfig();
                 m3calcAtualizarSubtituloApp();
