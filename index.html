@@ -3433,18 +3433,19 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 26px;
-        height: 26px;
+        width: 20px;
+        height: 20px;
         padding: 0;
         border-radius: 50%;
-        color: var(--m3-on-pri);
-        background: var(--m3-pri);
+        color: var(--m3-pri);
+        background: transparent;
         border: none;
         cursor: pointer;
         flex-shrink: 0;
+        opacity: 0.78;
         transition: opacity 0.15s ease, transform 0.12s ease;
     }
-    .m3calc-momento-sug-btn:hover { opacity: 0.9; transform: scale(1.06); }
+    .m3calc-momento-sug-btn:hover { opacity: 1; transform: scale(1.1); }
 
     /* Grid de aplicações (Glargina, Lispro, Correção) */
     .m3calc-glic-grid {
@@ -7091,7 +7092,7 @@ function doGet(e) {
                         </label>
                         <button type="button" id="m3calc_momento_sug_btn" class="m3calc-momento-sug-btn"
                             onclick="m3calcAplicarSugestaoMomentoHorario()" title="Sugerido agora">
-                            <span class="material-symbols-outlined" style="font-size: 15px;">auto_awesome</span>
+                            <span class="material-symbols-outlined" style="font-size: 14px;">auto_awesome</span>
                         </button>
                     </div>
                     <span id="m3calc_momento_live_badge"
