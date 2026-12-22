@@ -8121,14 +8121,17 @@ function doGet(e) {
     }
 
     function m3calcObterNomeInsulinaRapidaItem(item) {
-        if (item && item.insulinaRapida && String(item.insulinaRapida).trim()) {
-            return String(item.insulinaRapida).trim();
+        const itemIns = (item && item.insulinaRapida) ? String(item.insulinaRapida).trim() : '';
+        if (itemIns && itemIns.toLowerCase() !== 'lispro') {
+            return itemIns;
         }
         try {
             const info = m3calcObterInfoContaRegistro(item || {});
-            if (info && info.insulinaRapida) return info.insulinaRapida;
+            if (info && info.insulinaRapida && String(info.insulinaRapida).trim()) {
+                return String(info.insulinaRapida).trim();
+            }
         } catch (e) { }
-        return 'Lispro';
+        return itemIns || 'Lispro';
     }
 
     function m3calcIdentificarContaRegistro(item) {
@@ -17519,9 +17522,18 @@ function doGet(e) {
                 ? `<strong>${item.doseTotal} ${uUI}</strong> <small style="color:#666;">(${item.doseExata} ${uUI})</small>`
                 : '-';
 
+            const paTxt = (item.paSistolica && item.paDiastolica)
+                ? `<strong>${item.paSistolica}/${item.paDiastolica}</strong> <small style="color:#666;">mmHg${item.paPulso ? ' \u2022 ' + item.paPulso + ' bpm' : ''}</small>`
+                : (item.paPulso ? `${item.paPulso} bpm` : '-');
+
             let alimentosHtml = '';
             if (item.alimentos && item.alimentos.length > 0) {
-                alimentosHtml = item.alimentos.map(a => `<li>${m3calcLimparTextoBlogger(m3calcTraduzirAlimento(a.nome))}: <strong>${a.qtd}${m3calcTraduzirUnidade(a.unidade)}</strong> (${a.cho}g ${uCHO})</li>`).join('');
+                alimentosHtml = item.alimentos.map(a => {
+                    const nomeLimpo = m3calcLimparTextoBlogger(m3calcTraduzirAlimento(a.nome));
+                    const temQtd = a.qtd !== undefined && a.qtd !== null && String(a.qtd).trim() !== '';
+                    const qtdPart = temQtd ? `: <strong>${a.qtd}${a.unidade ? m3calcTraduzirUnidade(a.unidade) : ''}</strong>` : '';
+                    return `<li>${nomeLimpo}${qtdPart} (${a.cho}g ${uCHO})</li>`;
+                }).join('');
             }
             if (item.choManual) {
                 alimentosHtml += `<li>${m3calcT('exp_hist_total_manual')}: ${item.choManual}g ${uCHO}</li>`;
@@ -17536,6 +17548,7 @@ function doGet(e) {
                     <td style="padding: 9px; font-size: 12px;">${momentoTxt}</td>
                     <td style="padding: 9px; font-size: 12px;">${sentTxt}</td>
                     <td style="padding: 9px; font-size: 13px;">${glicTxt}</td>
+                    <td style="padding: 9px; font-size: 12px;">${paTxt}</td>
                     <td style="padding: 9px; font-size: 12px;">${dosesArr.join('<br>') || '-'}</td>
                     <td style="padding: 9px; font-size: 13px;">${choVal > 0 ? choVal + 'g' : '-'}</td>
                     <td style="padding: 9px; font-size: 13px; color: #006495;">${doseCalcHtml}</td>
@@ -17684,6 +17697,7 @@ function doGet(e) {
                             <th>${m3calcT('exp_hist_col_momento')}</th>
                             <th>${m3calcT('exp_hist_col_sentimento')}</th>
                             <th>${m3calcT('exp_hist_col_glicemia')}</th>
+                            <th>${m3calcT('res_pa_label')}</th>
                             <th>${m3calcT('exp_hist_doses_aplicadas')}</th>
                             <th>${m3calcT('exp_hist_col_carbo')}</th>
                             <th>${m3calcT('exp_hist_dose_calculada')}</th>
