@@ -5725,7 +5725,9 @@
       sheetContas.getRange(1, 8).setValue("Insulina Rápida");
     }
     if (sheetComidas.getLastRow() === 0) {
-      sheetComidas.appendRow(["ID / Nome", "Porção Padrão", "Unidade", "Carboidratos (g)", "Cadastrado por (Dispositivo)"]);
+      sheetComidas.appendRow(["ID / Nome", "Porção Padrão", "Unidade", "Carboidratos (g)", "Cadastrado por (Dispositivo)", "ID"]);
+    } else if (sheetComidas.getLastColumn() < 6) {
+      sheetComidas.getRange(1, 6).setValue("ID");
     }
     
     var qtdNormalizados = 0;
@@ -5840,16 +5842,22 @@
     if (acao === "delete_comida") {
       var nomesParaExcluir = Array.isArray(req.nomes) ? req.nomes.map(String) : [String(req.nome || "")];
       var nomesNorm = nomesParaExcluir.map(function(s) { return s.trim().toLowerCase(); }).filter(Boolean);
+      var idsParaExcluir = Array.isArray(req.ids) ? req.ids.map(String) : [String(req.id || (req.comida && req.comida.id) || "")];
+      var idsNorm = idsParaExcluir.map(function(s) { return s.trim().toLowerCase(); }).filter(Boolean);
       var lastRowF = sheetComidas.getLastRow();
       var comidasRemovidas = 0;
       var comidasBkp = [];
-      if (lastRowF > 1 && nomesNorm.length > 0) {
-        var numColsF = Math.max(sheetComidas.getLastColumn(), 5);
+      if (lastRowF > 1 && (nomesNorm.length > 0 || idsNorm.length > 0)) {
+        var numColsF = Math.max(sheetComidas.getLastColumn(), 6);
         var valoresF = sheetComidas.getRange(2, 1, lastRowF - 1, numColsF).getValues();
         for (var fi = valoresF.length - 1; fi >= 0; fi--) {
           var nomeLinhaF = String(valoresF[fi][0] || "").trim().toLowerCase();
-          if (nomesNorm.indexOf(nomeLinhaF) !== -1) {
+          var idLinhaF = String(valoresF[fi][5] || "").trim().toLowerCase();
+          var matchId = idLinhaF && idsNorm.indexOf(idLinhaF) !== -1;
+          var matchNome = nomeLinhaF && nomesNorm.indexOf(nomeLinhaF) !== -1;
+          if (matchId || matchNome) {
             var fObj = {
+              id: valoresF[fi][5] || "",
               nome: valoresF[fi][0],
               porcao: valoresF[fi][1],
               unidade: valoresF[fi][2],
@@ -5931,22 +5939,38 @@
       });
     }
     
-    // 2. Sincroniza Comidas na aba Comidas
+    // 2. Sincroniza Comidas na aba Comidas (suporta atualização por ID ou nomeAnterior sem duplicar)
     if (req.comidas && Array.isArray(req.comidas)) {
       var lastRowF = sheetComidas.getLastRow();
-      var nomesComidasExistentes = {};
-      if (lastRowF > 1) {
-        var namesF = sheetComidas.getRange(2, 1, lastRowF - 1, 1).getValues();
-        for (var fIdx = 0; fIdx < namesF.length; fIdx++) nomesComidasExistentes[String(namesF[fIdx][0]).trim().toLowerCase()] = true;
-      }
+      var numColsFAdd = Math.max(sheetComidas.getLastColumn(), 6);
+      var rowsFExist = lastRowF > 1 ? sheetComidas.getRange(2, 1, lastRowF - 1, numColsFAdd).getValues() : [];
       req.comidas.forEach(function(fd) {
         var fNome = String(fd.nome || '').trim();
-        if (!fNome || nomesComidasExistentes[fNome.toLowerCase()]) return; // Evita duplicidade
+        if (!fNome) return;
+        var fId = String(fd.id || ('food_' + new Date().getTime() + '_' + Math.floor(Math.random() * 10000))).trim();
+        var fIdLow = fId.toLowerCase();
+        var fNomeLow = fNome.toLowerCase();
+        var fNomeAntLow = String(fd.nomeAnterior || '').trim().toLowerCase();
         var dispCadastrou = String(fd.dispositivo || aparelho || "Dispositivo").trim();
-        sheetComidas.appendRow([
-          fNome, fd.porcaoReferencia || fd.qtd || 100, fd.unidade || "g", fd.carboidratosPorcao || fd.cho || 0, dispCadastrou
-        ]);
-        nomesComidasExistentes[fNome.toLowerCase()] = true;
+        var rowDataF = [
+          fNome, fd.porcaoReferencia || fd.qtd || 100, fd.unidade || "g", fd.carboidratosPorcao || fd.cho || 0, dispCadastrou, fId
+        ];
+        var foundIdx = -1;
+        for (var fi = 0; fi < rowsFExist.length; fi++) {
+          var rIdLow = String(rowsFExist[fi][5] || '').trim().toLowerCase();
+          var rNomeLow = String(rowsFExist[fi][0] || '').trim().toLowerCase();
+          if ((rIdLow && rIdLow === fIdLow) || (fNomeAntLow && rNomeLow === fNomeAntLow) || rNomeLow === fNomeLow) {
+            foundIdx = fi;
+            break;
+          }
+        }
+        if (foundIdx !== -1) {
+          sheetComidas.getRange(foundIdx + 2, 1, 1, 6).setValues([rowDataF]);
+          rowsFExist[foundIdx] = rowDataF;
+        } else {
+          sheetComidas.appendRow(rowDataF);
+          rowsFExist.push(rowDataF);
+        }
       });
     }
     
@@ -6192,7 +6216,7 @@ function doGet(e) {
       if (!sheetComidas || sheetComidas.getLastRow() < 2) {
         return ContentService.createTextOutput(JSON.stringify({ status: "success", comidas: [] })).setMimeType(ContentService.MimeType.JSON);
       }
-      var fNumCols = Math.max(sheetComidas.getLastColumn(), 5);
+      var fNumCols = Math.max(sheetComidas.getLastColumn(), 6);
       var fRows = sheetComidas.getRange(2, 1, sheetComidas.getLastRow() - 1, fNumCols).getValues();
       var listaComidas = fRows.map(function(r) {
         var n = String(r[0] || "").trim();
@@ -6200,7 +6224,9 @@ function doGet(e) {
         var u = String(r[2] || "g").trim() || "g";
         var ch = parseFloat(String(r[3] || "").replace(",", ".")) || 0;
         var d = String(r[4] || "").trim();
+        var fid = String(r[5] || "").trim();
         return {
+          id: fid,
           nome: n,
           porcaoReferencia: p,
           porcaoGramas: p,
@@ -8873,6 +8899,7 @@ function doGet(e) {
                 if (!chave) return;
                 mapaUnicos.set(chave, {
                     ...item,
+                    id: item.id || ('food_' + (item.dataAdicao || Date.now()) + '_' + Math.abs(chave.split('').reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0))),
                     nome: nomeLimpo,
                     porcaoReferencia: item.porcaoReferencia || item.porcaoGramas || 100,
                     porcaoGramas: item.porcaoGramas || item.porcaoReferencia || 100,
@@ -9111,11 +9138,14 @@ function doGet(e) {
         if (inp) inp.placeholder = u === 'g' ? m3calcT('main_cad_porcao_ph_g') : m3calcT('main_cad_porcao_ph_un');
     }
 
+    let m3calc_food_editing_orig_id = null;
+
     function m3calcAbrirFormComidaPopup(idx = null) {
         const dlg = document.getElementById('m3calc_food_form_dialog');
         if (!dlg) return;
         const al = (idx !== null && M3CALC_TABELA_ALIMENTOS[idx]) ? M3CALC_TABELA_ALIMENTOS[idx] : null;
         m3calc_food_editing_orig_name = al ? al.nome : null;
+        m3calc_food_editing_orig_id = (al && al.id) ? al.id : null;
         const titleEl = document.getElementById('m3calc_food_form_title');
         if (titleEl) titleEl.textContent = al ? m3calcT('food_editar_titulo') : m3calcT('main_cad_novo_titulo');
         const nomeEl = document.getElementById('m3calc_ff_nome');
@@ -9143,6 +9173,7 @@ function doGet(e) {
             dlg.style.pointerEvents = 'none';
         }
         m3calc_food_editing_orig_name = null;
+        m3calc_food_editing_orig_id = null;
     }
 
     async function m3calcSalvarFormComidaPopup() {
@@ -9165,8 +9196,12 @@ function doGet(e) {
         }
 
         let salvos = typeof m3calcObterPersonalizadosSalvos === 'function' ? m3calcObterPersonalizadosSalvos() : [];
+        const foodId = m3calc_food_editing_orig_id || ('food_' + Date.now() + '_' + Math.floor(Math.random() * 10000));
+        const nomeAnteriorEdit = m3calc_food_editing_orig_name || '';
         const novoAlimento = {
+            id: foodId,
             nome: nome,
+            nomeAnterior: nomeAnteriorEdit && nomeAnteriorEdit.toLowerCase() !== nome.toLowerCase() ? nomeAnteriorEdit : undefined,
             porcaoReferencia: porcao,
             porcaoGramas: porcao,
             unidade: tipo,
@@ -9176,14 +9211,25 @@ function doGet(e) {
             dataAdicao: Date.now()
         };
 
-        if (m3calc_food_editing_orig_name) {
-            const idxExist = salvos.findIndex(c => c.nome.toLowerCase() === m3calc_food_editing_orig_name.toLowerCase());
-            if (idxExist !== -1) salvos[idxExist] = novoAlimento;
-            else salvos.push(novoAlimento);
+        if (m3calc_food_editing_orig_id || m3calc_food_editing_orig_name) {
+            const idxExist = salvos.findIndex(c =>
+                (m3calc_food_editing_orig_id && c.id && String(c.id).toLowerCase() === String(m3calc_food_editing_orig_id).toLowerCase()) ||
+                (m3calc_food_editing_orig_name && c.nome.toLowerCase() === m3calc_food_editing_orig_name.toLowerCase())
+            );
+            if (idxExist !== -1) {
+                novoAlimento.dataAdicao = salvos[idxExist].dataAdicao || novoAlimento.dataAdicao;
+                salvos[idxExist] = novoAlimento;
+            } else {
+                salvos.push(novoAlimento);
+            }
         } else {
             const idxMesmo = salvos.findIndex(c => c.nome.toLowerCase() === nome.toLowerCase());
-            if (idxMesmo !== -1) salvos[idxMesmo] = novoAlimento;
-            else salvos.push(novoAlimento);
+            if (idxMesmo !== -1) {
+                novoAlimento.id = salvos[idxMesmo].id || novoAlimento.id;
+                salvos[idxMesmo] = novoAlimento;
+            } else {
+                salvos.push(novoAlimento);
+            }
         }
 
         if (typeof m3calcSalvarPersonalizadosNoStorage === 'function') {
@@ -9244,9 +9290,12 @@ function doGet(e) {
         const al = M3CALC_TABELA_ALIMENTOS[idx];
         if (!al) return;
         const salvos = typeof m3calcObterPersonalizadosSalvos === 'function' ? m3calcObterPersonalizadosSalvos() : [];
-        const pIdx = salvos.findIndex(c => c.nome.toLowerCase() === al.nome.toLowerCase());
-        if (pIdx !== -1 && typeof m3calcExcluirComidaPersonalizada === 'function') {
-            await m3calcExcluirComidaPersonalizada(pIdx);
+        const pIdx = salvos.findIndex(c =>
+            (al.id && c.id && String(c.id).toLowerCase() === String(al.id).toLowerCase()) ||
+            c.nome.toLowerCase() === al.nome.toLowerCase()
+        );
+        if (pIdx !== -1 && typeof m3calcExcluirPersonalizado === 'function') {
+            await m3calcExcluirPersonalizado(pIdx);
             M3CALC_TABELA_ALIMENTOS = m3calcCarregarListaAlimentos();
             m3calcRenderizarListaSeletorComidaSheet();
         }
@@ -10581,6 +10630,7 @@ function doGet(e) {
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         acao: 'delete_comida',
+                        id: comidaObjExc.id || '',
                         nome: nomeComida,
                         comida: comidaObjExc,
                         dispositivo: m3calcObterInfoAparelho()
@@ -14071,6 +14121,7 @@ function doGet(e) {
     let m3calc_range_datas_unicas = []; // Lista ordenada de 'YYYY-MM-DD'
     let m3calc_range_idx_min = 0;
     let m3calc_range_idx_max = 0;
+    let m3calc_range_usuario_definiu = false;
     let m3calc_range_dragging_thumb = null; // 'min' ou 'max'
 
     function m3calcObterDataFormatadaISO(item) {
@@ -14100,7 +14151,7 @@ function doGet(e) {
 
     function m3calcFiltrarHistoricoPorPeriodo(hist) {
         if (!hist || hist.length === 0) return [];
-        if (!m3calc_range_datas_unicas || m3calc_range_datas_unicas.length <= 1) return hist;
+        if (!m3calc_range_usuario_definiu || !m3calc_range_datas_unicas || m3calc_range_datas_unicas.length <= 1) return hist;
 
         // Se ambos os índices cobrem de ponta a ponta, nenhum filtro é aplicado
         if (m3calc_range_idx_min <= 0 && m3calc_range_idx_max >= m3calc_range_datas_unicas.length - 1) {
@@ -14118,7 +14169,7 @@ function doGet(e) {
     }
 
     function m3calcObterRotuloFiltroPeriodoAtivo() {
-        if (!m3calc_range_datas_unicas || m3calc_range_datas_unicas.length <= 1) return null;
+        if (!m3calc_range_usuario_definiu || !m3calc_range_datas_unicas || m3calc_range_datas_unicas.length <= 1) return null;
         if (m3calc_range_idx_min <= 0 && m3calc_range_idx_max >= m3calc_range_datas_unicas.length - 1) {
             return null; // Todo o período
         }
@@ -14155,7 +14206,7 @@ function doGet(e) {
 
         // Garante índices válidos
         if (m3calc_range_idx_min < 0) m3calc_range_idx_min = 0;
-        if (m3calc_range_idx_max >= m3calc_range_datas_unicas.length || m3calc_range_idx_max <= 0) {
+        if (!m3calc_range_usuario_definiu || m3calc_range_idx_max >= m3calc_range_datas_unicas.length || m3calc_range_idx_max <= 0) {
             m3calc_range_idx_max = m3calc_range_datas_unicas.length - 1;
         }
 
@@ -14196,6 +14247,7 @@ function doGet(e) {
 
     function m3calcResetarFiltroRangeDatas() {
         if (!m3calc_range_datas_unicas || m3calc_range_datas_unicas.length === 0) return;
+        m3calc_range_usuario_definiu = false;
         m3calc_range_idx_min = 0;
         m3calc_range_idx_max = m3calc_range_datas_unicas.length - 1;
         m3calcRenderizarPosicoesRangeSlider();
@@ -14249,11 +14301,13 @@ function doGet(e) {
             const distMax = Math.abs(idxAlvo - m3calc_range_idx_max);
 
             if (distMin < distMax) {
+                m3calc_range_usuario_definiu = true;
                 m3calc_range_idx_min = Math.min(idxAlvo, m3calc_range_idx_max);
                 m3calc_range_dragging_thumb = 'min';
                 thumbMin.classList.add('m3calc-dragging');
                 try { thumbMin.setPointerCapture(e.pointerId); } catch (err) { }
             } else {
+                m3calc_range_usuario_definiu = true;
                 m3calc_range_idx_max = Math.max(idxAlvo, m3calc_range_idx_min);
                 m3calc_range_dragging_thumb = 'max';
                 thumbMax.classList.add('m3calc-dragging');
@@ -14267,8 +14321,10 @@ function doGet(e) {
             const idxAlvo = calcularIndicePorPointer(e.clientX);
 
             if (m3calc_range_dragging_thumb === 'min') {
+                m3calc_range_usuario_definiu = true;
                 m3calc_range_idx_min = Math.min(idxAlvo, m3calc_range_idx_max);
             } else if (m3calc_range_dragging_thumb === 'max') {
+                m3calc_range_usuario_definiu = true;
                 m3calc_range_idx_max = Math.max(idxAlvo, m3calc_range_idx_min);
             }
             m3calcRenderizarPosicoesRangeSlider();
