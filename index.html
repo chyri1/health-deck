@@ -9406,11 +9406,6 @@ function doGet(e) {
             void secAlimentos.offsetWidth;
             secAlimentos.style.animation = 'm3TabDrop 0.22s cubic-bezier(0.2, 0, 0, 1) forwards';
             m3calcEmpilharEstado('aba_alimentos');
-
-            const container = document.getElementById('m3calc_container_alimentos');
-            if (container.children.length === 0) {
-                m3calcAdicionarLinha();
-            }
             m3calcRenderizarGerenciador();
         }
     }
@@ -11742,11 +11737,10 @@ function doGet(e) {
         m3calcSelecionarSentimento(null);
         m3calcRedefinirDataHoraAtual();
 
-        // Limpa linhas de comida selecionadas e reinicia com uma linha vazia
+        // Limpa linhas de comida selecionadas (deixa apenas o botão Adicionar comida)
         const container = document.getElementById('m3calc_container_alimentos');
         if (container) {
             container.innerHTML = '';
-            m3calcAdicionarLinha();
         }
 
         m3calcAtualizarTotalAlimentos();
