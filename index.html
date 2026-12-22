@@ -9175,14 +9175,18 @@ function doGet(e) {
 
     function m3calcObterMapaPopularidadeComidas() {
         const mapa = new Map();
+        const contarNome = (rawNome) => {
+            const k = String(rawNome || '').replace(/\s*\([^()]*:\s*[^()]*\)\s*$/, '').trim().toLowerCase();
+            if (k) mapa.set(k, (mapa.get(k) || 0) + 1);
+        };
         try {
             const hist = typeof m3calcObterHistorico === 'function' ? m3calcObterHistorico() : [];
             hist.forEach(item => {
-                if (item && Array.isArray(item.alimentos)) {
-                    item.alimentos.forEach(a => {
-                        const k = String(a && a.nome ? a.nome : '').trim().toLowerCase();
-                        if (k) mapa.set(k, (mapa.get(k) || 0) + 1);
-                    });
+                if (!item || !item.alimentos) return;
+                if (Array.isArray(item.alimentos)) {
+                    item.alimentos.forEach(a => contarNome(a && a.nome ? a.nome : a));
+                } else if (typeof item.alimentos === 'string') {
+                    item.alimentos.split(/\s*\+\s*/).forEach(contarNome);
                 }
             });
         } catch (e) { }
