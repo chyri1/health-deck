@@ -5401,7 +5401,8 @@
     <div id="m3calc_food_sheet_overlay" class="m3calc-modal-backdrop"
         style="pointer-events: none; opacity: 0; visibility: hidden;"
         onclick="if(event.target===this) m3calcFecharSeletorComidaSheet()">
-        <div class="m3calc-modal-sheet" onclick="event.stopPropagation()">
+        <div class="m3calc-modal-sheet"
+            onclick="event.stopPropagation(); if(!event.target.closest('.m3calc-food-sort-wrap')){ var sm=document.getElementById('m3calc_food_sort_menu'); if(sm) sm.classList.remove('m3calc-open'); }">
             <div class="m3calc-modal-header">
                 <div class="m3calc-modal-title">
                     <span class="material-symbols-outlined" style="font-size: 22px;">restaurant</span>
