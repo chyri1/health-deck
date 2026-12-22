@@ -9201,8 +9201,10 @@ function doGet(e) {
     function m3calcObterMapaPopularidadeComidas() {
         const mapa = new Map();
         const contarNome = (rawNome) => {
-            const k = String(rawNome || '').replace(/\s*\([^()]*:\s*[^()]*\)\s*$/, '').trim().toLowerCase();
-            if (k) mapa.set(k, (mapa.get(k) || 0) + 1);
+            String(rawNome || '').split(/\s*\+\s*/).forEach(parte => {
+                const k = parte.replace(/\s*\([^()]*:\s*[^()]*\)\s*$/, '').trim().toLowerCase();
+                if (k) mapa.set(k, (mapa.get(k) || 0) + 1);
+            });
         };
         try {
             const hist = typeof m3calcObterHistorico === 'function' ? m3calcObterHistorico() : [];
