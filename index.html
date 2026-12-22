@@ -5724,29 +5724,36 @@
                                 <div id="m3calc_gs_version_warning_txt"></div>
                             </div>
 
-                            <!-- Opções granulares do que sincronizar com o Google Sheets -->
-                            <div style="margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--m3-cnt-low); border: 1px solid var(--m3-border);">
-                                <div style="font-size: 0.78rem; font-weight: 600; color: var(--m3-on-surf); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
-                                    <span class="material-symbols-outlined" style="font-size: 16px; color: var(--m3-pri);">tune</span>
-                                    <span data-i18n="settings_gs_sync_parts_title">O que sincronizar com o Google Sheets:</span>
-                                </div>
-                                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; font-size: 0.78rem;">
-                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                                        <input type="checkbox" id="m3calc_gs_sync_hist" checked onchange="m3calcSalvarPrefsSyncSheets()" style="accent-color: var(--m3-pri);">
-                                        <span data-i18n="backup_opt_historico">Histórico</span>
-                                    </label>
-                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                                        <input type="checkbox" id="m3calc_gs_sync_comidas" checked onchange="m3calcSalvarPrefsSyncSheets()" style="accent-color: var(--m3-pri);">
-                                        <span data-i18n="backup_opt_comidas">Comidas</span>
-                                    </label>
-                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                                        <input type="checkbox" id="m3calc_gs_sync_contas" checked onchange="m3calcSalvarPrefsSyncSheets()" style="accent-color: var(--m3-pri);">
-                                        <span data-i18n="backup_opt_contas">Contas</span>
-                                    </label>
-                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                                        <input type="checkbox" id="m3calc_gs_sync_config" checked onchange="m3calcSalvarPrefsSyncSheets()" style="accent-color: var(--m3-pri);">
-                                        <span data-i18n="backup_opt_config">Configurações</span>
-                                    </label>
+                            <!-- Opções granulares do que sincronizar com o Google Sheets (fechado por padrão) -->
+                            <div style="margin-top: 10px; border-radius: 12px; background: var(--m3-cnt-low); border: 1px solid var(--m3-border); overflow: hidden;">
+                                <button type="button" onclick="m3calcTogglePrefsSyncDrawer()"
+                                    style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: transparent; border: none; cursor: pointer; text-align: left; color: var(--m3-on-surf);">
+                                    <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap;">
+                                        <span class="material-symbols-outlined" style="font-size: 16px; color: var(--m3-pri); flex-shrink: 0;">tune</span>
+                                        <span style="font-size: 0.78rem; font-weight: 600;" data-i18n="settings_gs_sync_parts_title">O que sincronizar com o Google Sheets:</span>
+                                        <span id="m3calc_gs_sync_summary" style="font-size: 0.75rem; font-weight: 600; color: var(--m3-pri); background: var(--m3-pri-cnt); padding: 1px 8px; border-radius: 99px;">Tudo</span>
+                                    </div>
+                                    <span id="m3calc_gs_sync_chev" class="material-symbols-outlined" style="font-size: 18px; color: var(--m3-out); transition: transform 0.18s; flex-shrink: 0;">expand_more</span>
+                                </button>
+                                <div id="m3calc_gs_sync_body" style="display: none; padding: 0 12px 10px;">
+                                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; font-size: 0.78rem; padding-top: 4px; border-top: 1px solid var(--m3-border);">
+                                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                            <input type="checkbox" id="m3calc_gs_sync_hist" checked onchange="m3calcSalvarPrefsSyncSheets()" style="accent-color: var(--m3-pri);">
+                                            <span data-i18n="backup_opt_historico">Histórico</span>
+                                        </label>
+                                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                            <input type="checkbox" id="m3calc_gs_sync_comidas" checked onchange="m3calcSalvarPrefsSyncSheets()" style="accent-color: var(--m3-pri);">
+                                            <span data-i18n="backup_opt_comidas">Comidas</span>
+                                        </label>
+                                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                            <input type="checkbox" id="m3calc_gs_sync_contas" checked onchange="m3calcSalvarPrefsSyncSheets()" style="accent-color: var(--m3-pri);">
+                                            <span data-i18n="backup_opt_contas">Contas</span>
+                                        </label>
+                                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                            <input type="checkbox" id="m3calc_gs_sync_config" checked onchange="m3calcSalvarPrefsSyncSheets()" style="accent-color: var(--m3-pri);">
+                                            <span data-i18n="backup_opt_config">Configurações</span>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -15423,6 +15430,15 @@ function doGet(e) {
         if (prefs.config) m3calcEnviarConfiguracoesAoSheets();
     }
 
+    function m3calcTogglePrefsSyncDrawer() {
+        const body = document.getElementById('m3calc_gs_sync_body');
+        const chev = document.getElementById('m3calc_gs_sync_chev');
+        if (!body) return;
+        const abrindo = (body.style.display === 'none' || !body.style.display);
+        body.style.display = abrindo ? 'block' : 'none';
+        if (chev) chev.style.transform = abrindo ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
     function m3calcAtualizarAvisosSemSincronia() {
         const conf = (typeof m3calcObterConfigSheets === 'function') ? m3calcObterConfigSheets() : {};
         const temGS = !!(conf && conf.scriptUrl && conf.scriptUrl.trim());
@@ -15431,6 +15447,20 @@ function doGet(e) {
         const cF = document.getElementById('m3calc_gs_sync_comidas'); if (cF) cF.checked = prefs.comidas;
         const cC = document.getElementById('m3calc_gs_sync_contas'); if (cC) cC.checked = prefs.contas;
         const cG = document.getElementById('m3calc_gs_sync_config'); if (cG) cG.checked = prefs.config;
+
+        const sumEl = document.getElementById('m3calc_gs_sync_summary');
+        if (sumEl) {
+            if (prefs.hist && prefs.comidas && prefs.contas && prefs.config) {
+                sumEl.textContent = m3calcT('settings_gs_sync_tudo');
+            } else {
+                const ativos = [];
+                if (prefs.hist) ativos.push(m3calcT('backup_opt_historico'));
+                if (prefs.comidas) ativos.push(m3calcT('backup_opt_comidas'));
+                if (prefs.contas) ativos.push(m3calcT('backup_opt_contas'));
+                if (prefs.config) ativos.push(m3calcT('backup_opt_config'));
+                sumEl.textContent = ativos.length > 0 ? ativos.join(', ') : m3calcT('settings_gs_sync_nenhum');
+            }
+        }
 
         const setBanner = (id, show) => {
             const el = document.getElementById(id);
