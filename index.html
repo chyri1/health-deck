@@ -10816,9 +10816,10 @@ function doGet(e) {
 
         m3calcDesmarcarComidaSincronizada(nomeComida);
 
-        // Atualiza tabela local e selects
+        // Atualiza tabela local, selects e o modal de comidas imediatamente (antes do fetch pro Sheets)
         M3CALC_TABELA_ALIMENTOS = m3calcCarregarListaAlimentos();
         m3calcRenderizarGerenciador();
+        if (typeof m3calcRenderizarListaSeletorComidaSheet === 'function') m3calcRenderizarListaSeletorComidaSheet();
         m3calcAtualizarTodosSelects();
         m3calcAtualizarTotalAlimentos();
 
