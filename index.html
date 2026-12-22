@@ -8063,12 +8063,28 @@ function doGet(e) {
                 const totalContas = manuais.length;
                 const colapsarContas = totalContas > 3;
 
-                let listaManuaisOrdenada = [...manuais];
-                const idxAtiva = listaManuaisOrdenada.findIndex(m => m.id === contaAtiva.id);
-                if (idxAtiva > 0) {
-                    const [contaAtivaObj] = listaManuaisOrdenada.splice(idxAtiva, 1);
-                    listaManuaisOrdenada.unshift(contaAtivaObj);
-                }
+                const parseDataContaTs = (str) => {
+                    const s = String(str || '').trim();
+                    if (!s) return 0;
+                    const mBr = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+                    if (mBr) {
+                        let ano = parseInt(mBr[3], 10);
+                        if (ano < 100) ano += 2000;
+                        return new Date(ano, parseInt(mBr[2], 10) - 1, parseInt(mBr[1], 10)).getTime() || 0;
+                    }
+                    const mIso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                    if (mIso) {
+                        return new Date(parseInt(mIso[1], 10), parseInt(mIso[2], 10) - 1, parseInt(mIso[3], 10)).getTime() || 0;
+                    }
+                    const t = Date.parse(s);
+                    return isNaN(t) ? 0 : t;
+                };
+
+                let listaManuaisOrdenada = [...manuais].sort((a, b) => {
+                    if (a.id === contaAtiva.id && b.id !== contaAtiva.id) return -1;
+                    if (b.id === contaAtiva.id && a.id !== contaAtiva.id) return 1;
+                    return parseDataContaTs(b.data) - parseDataContaTs(a.data);
+                });
 
                 const manuaisVisiveis = (colapsarContas && !m3calc_mostrar_todas_contas)
                     ? listaManuaisOrdenada.slice(0, 3)
