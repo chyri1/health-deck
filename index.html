@@ -5754,6 +5754,33 @@
                                             <span data-i18n="backup_opt_config">Configurações</span>
                                         </label>
                                     </div>
+                                    <div class="m3calc-sheets-actions" style="margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--m3-border);">
+                                        <button type="button" class="m3calc-btn-sheets" id="m3calc_btn_reordenar_sheets"
+                                            onclick="m3calcReordenarPlanilhaOnlineManual()"
+                                            title="Garante a ordem cronológica perfeita da planilha (antigos no topo, novos abaixo)"
+                                            data-i18n-title="settings_sheets_btn_reordenar_title">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">swap_vert</span>
+                                            <span data-i18n="settings_sheets_btn_reordenar">Reordenar BD</span>
+                                        </button>
+                                        <button type="button" class="m3calc-btn-sheets" id="m3calc_btn_ver_logs_sheets"
+                                            onclick="m3calcAbrirModalLogsSheets()">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">receipt_long</span>
+                                            <span data-i18n="settings_sheets_btn_logs">Ver Logs de Auditoria</span>
+                                        </button>
+                                        <button type="button" class="m3calc-btn-sheets" id="m3calc_btn_instrucoes_sheets"
+                                            onclick="m3calcToggleInstrucoesSheets()"
+                                            title="Exibe o código Apps Script para colar na sua planilha"
+                                            data-i18n-title="settings_sheets_btn_codigo_title">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">help_outline</span>
+                                            <span data-i18n="settings_sheets_btn_codigo">Código Apps Script (.gs)</span>
+                                        </button>
+                                        <button type="button" class="m3calc-btn-sheets" id="m3calc_btn_toggle_csv"
+                                            onclick="m3calcToggleCampoCSV()" title="Configura o link de leitura secundária via CSV"
+                                            data-i18n-title="settings_sheets_btn_csv_title">
+                                            <span class="material-symbols-outlined" style="font-size: 16px;">tune</span>
+                                            <span data-i18n="settings_sheets_btn_csv">Configurar CSV</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -5775,31 +5802,6 @@
                                     style="font-size: 16px;">sync</span>
                                 <span id="m3calc_lbl_btn_ler_sheets" data-i18n="settings_sheets_btn_ler_gs">Ler do App
                                     Script</span>
-                            </button>
-                            <button type="button" class="m3calc-btn-sheets" id="m3calc_btn_reordenar_sheets"
-                                onclick="m3calcReordenarPlanilhaOnlineManual()"
-                                title="Garante a ordem cronológica perfeita da planilha (antigos no topo, novos abaixo)"
-                                data-i18n-title="settings_sheets_btn_reordenar_title">
-                                <span class="material-symbols-outlined" style="font-size: 16px;">swap_vert</span>
-                                <span data-i18n="settings_sheets_btn_reordenar">Reordenar BD</span>
-                            </button>
-                            <button type="button" class="m3calc-btn-sheets" id="m3calc_btn_ver_logs_sheets"
-                                onclick="m3calcAbrirModalLogsSheets()">
-                                <span class="material-symbols-outlined" style="font-size: 16px;">receipt_long</span>
-                                <span data-i18n="settings_sheets_btn_logs">Ver Logs de Auditoria</span>
-                            </button>
-                            <button type="button" class="m3calc-btn-sheets" id="m3calc_btn_instrucoes_sheets"
-                                onclick="m3calcToggleInstrucoesSheets()"
-                                title="Exibe o código Apps Script para colar na sua planilha"
-                                data-i18n-title="settings_sheets_btn_codigo_title">
-                                <span class="material-symbols-outlined" style="font-size: 16px;">help_outline</span>
-                                <span data-i18n="settings_sheets_btn_codigo">Código Apps Script (.gs)</span>
-                            </button>
-                            <button type="button" class="m3calc-btn-sheets" id="m3calc_btn_toggle_csv"
-                                onclick="m3calcToggleCampoCSV()" title="Configura o link de leitura secundária via CSV"
-                                data-i18n-title="settings_sheets_btn_csv_title">
-                                <span class="material-symbols-outlined" style="font-size: 16px;">tune</span>
-                                <span data-i18n="settings_sheets_btn_csv">Configurar CSV</span>
                             </button>
                         </div>
 
