@@ -16663,8 +16663,19 @@ function doGet(e) {
                         : (item.lispro && parseFloat(item.lispro) > 0 ? `${item.lispro} ${uUI}` : '-');
 
                     let detalhesArr = [];
+                    if (item.paSistolica && item.paDiastolica) {
+                        detalhesArr.push(`${m3calcT('res_pa_label')}: ${item.paSistolica}/${item.paDiastolica} mmHg${item.paPulso ? ' • ' + item.paPulso + ' bpm' : ''}`);
+                    } else if (item.paPulso) {
+                        detalhesArr.push(`${m3calcT('main_pa_pulso_label')}: ${item.paPulso} bpm`);
+                    }
                     if (item.alimentos && item.alimentos.length > 0) {
-                        const alimStr = item.alimentos.map(a => `- ${m3calcLimparTextoBlogger(m3calcTraduzirAlimento(a.nome))} (${a.qtd}${m3calcTraduzirUnidade(a.unidade)}: ${a.cho}g)`).join('\n');
+                        const alimStr = item.alimentos.map(a => {
+                            const temQtd = a.qtd !== undefined && a.qtd !== null && String(a.qtd).trim() !== '';
+                            const nomeLimpo = m3calcLimparTextoBlogger(m3calcTraduzirAlimento(a.nome));
+                            return temQtd
+                                ? `- ${nomeLimpo} (${a.qtd}${a.unidade ? m3calcTraduzirUnidade(a.unidade) : ''}: ${a.cho}g)`
+                                : `- ${nomeLimpo} — Total: ${a.cho}g`;
+                        }).join('\n');
                         detalhesArr.push(alimStr);
                     }
                     if (item.choManual) {
@@ -16771,7 +16782,7 @@ function doGet(e) {
             let dArr = [];
             if (item.glargina) dArr.push(`${m3calcT('res_glargina_label')}: ${item.glargina}${uUI}`);
             if (item.lispro) dArr.push(`${m3calcObterNomeInsulinaRapidaItem(item)}: ${item.lispro}${uUI}`);
-            let al = item.alimentos ? item.alimentos.map(a => `${m3calcTraduzirAlimento(a.nome)} (${a.qtd}${m3calcTraduzirUnidade(a.unidade)})`).join(', ') : '-';
+            let al = item.alimentos ? item.alimentos.map(a => m3calcFormatarAlimentoTextoLimpo(a, false)).join(', ') : '-';
             htmlStr += `<tr><td>${dataTxt}</td><td>${mom}</td><td>${glic}</td><td>${dArr.join(' | ') || '-'}</td><td>${item.cho || 0}g</td><td><b>${item.doseTotal || 0} ${uUI}</b></td><td>${al}</td></tr>`;
         });
         htmlStr += `</table></body></html>`;
@@ -17452,10 +17463,15 @@ function doGet(e) {
                     }
                 }
 
-                // Linha 5: Alimentos / Observação (se houver)
+                // Linha 5: Pressão Arterial / Alimentos / Observação (se houver)
                 let detalhesImg = [];
+                if (item.paSistolica && item.paDiastolica) {
+                    detalhesImg.push(`${m3calcT('res_pa_label')}: ${item.paSistolica}/${item.paDiastolica} mmHg${item.paPulso ? ' • ' + item.paPulso + ' bpm' : ''}`);
+                } else if (item.paPulso) {
+                    detalhesImg.push(`${m3calcT('main_pa_pulso_label')}: ${item.paPulso} bpm`);
+                }
                 if (item.alimentos && item.alimentos.length > 0) {
-                    const alimentosCurto = item.alimentos.map(a => `${m3calcLimparTextoBlogger(m3calcTraduzirAlimento(a.nome))} (${a.qtd}${m3calcTraduzirUnidade(a.unidade)})`).join(', ');
+                    const alimentosCurto = item.alimentos.map(a => m3calcFormatarAlimentoTextoLimpo(a, true)).join(', ');
                     detalhesImg.push(alimentosCurto);
                 }
                 if (item.choManual) {
@@ -17504,6 +17520,17 @@ function doGet(e) {
         ctx.lineTo(x, y + radius);
         ctx.quadraticCurveTo(x, y, x + radius, y);
         ctx.closePath();
+    }
+
+    function m3calcFormatarAlimentoTextoLimpo(a, limparBlogger = false) {
+        if (!a) return '';
+        let nome = m3calcTraduzirAlimento(a.nome || '');
+        if (limparBlogger) nome = m3calcLimparTextoBlogger(nome);
+        const temQtd = a.qtd !== undefined && a.qtd !== null && String(a.qtd).trim() !== '';
+        if (temQtd) {
+            return `${nome} (${a.qtd}${a.unidade ? m3calcTraduzirUnidade(a.unidade) : ''})`;
+        }
+        return nome;
     }
 
     function m3calcAbrirRelatorioHTML(hist) {
