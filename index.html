@@ -13358,6 +13358,7 @@ function doGet(e) {
 
                         const idsLocais = new Set(histAtual.map(i => String(i.id || i.timestamp)));
                         let novosAdicionados = 0;
+                        const itensParaCompletarNoSheets = [];
 
                         resJson.dados.forEach(d => {
                             const idStr = String(d.id || '').trim();
@@ -13412,6 +13413,13 @@ function doGet(e) {
                                     if (d.dataHoraISO) itemLocal.dataHoraISO = d.dataHoraISO;
                                     if ((!Array.isArray(itemLocal.alimentos) || itemLocal.alimentos.length === 0) && d.alimentos) {
                                         itemLocal.alimentos = m3calcParsearAlimentosDeString(d.alimentos);
+                                    }
+                                    // Se este aparelho tem PA ou tipo de insulina mais completo que o servidor, marca para reenvio (backfill v2.3)
+                                    const insLocal = m3calcObterNomeInsulinaRapidaItem(itemLocal);
+                                    const faltaPaNoServer = (!d.paSistolica && itemLocal.paSistolica) || (!d.paDiastolica && itemLocal.paDiastolica) || (!d.paPulso && itemLocal.paPulso);
+                                    const faltaInsNoServer = (!d.insulinaRapida || String(d.insulinaRapida).trim() === 'Lispro') && insLocal && insLocal !== 'Lispro';
+                                    if (faltaPaNoServer || faltaInsNoServer) {
+                                        itensParaCompletarNoSheets.push(itemLocal);
                                     }
                                     itemLocal.syncedSheets = true;
                                     itemLocal.origemNuvem = true;
@@ -13561,6 +13569,27 @@ function doGet(e) {
                             try {
                                 if (typeof m3calcAplicarConfiguracoesApp === 'function') m3calcAplicarConfiguracoesApp(resJson.configuracoes);
                             } catch (eCfgSync) { }
+                        }
+
+                        if (prefsSyncGS.hist && itensParaCompletarNoSheets.length > 0 && config.scriptUrl) {
+                            try {
+                                let urlPostFill = config.scriptUrl.trim();
+                                if (urlPostFill.includes('/edit')) urlPostFill = urlPostFill.split('/edit')[0] + '/exec';
+                                const loteFill = itensParaCompletarNoSheets.map(itF => ({
+                                    id: String(itF.id || itF.timestamp),
+                                    timestamp: itF.timestamp || Number(itF.id) || Date.now(),
+                                    paSistolica: itF.paSistolica || '',
+                                    paDiastolica: itF.paDiastolica || '',
+                                    paPulso: itF.paPulso || '',
+                                    insulinaRapida: m3calcObterNomeInsulinaRapidaItem(itF)
+                                }));
+                                fetch(urlPostFill, {
+                                    method: 'POST',
+                                    mode: 'no-cors',
+                                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                    body: JSON.stringify({ acao: 'add', dispositivo: m3calcObterInfoAparelho(), data: loteFill })
+                                }).catch(() => { });
+                            } catch (eFill) { }
                         }
 
                         if (prefsSyncGS.contas && Array.isArray(resJson.contas) && resJson.contas.length > 0) {
