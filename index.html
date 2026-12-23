@@ -5047,6 +5047,25 @@
         cursor: default;
         pointer-events: none;
     }
+    /* Tabelas de Log de Auditoria e Itens Excluídos (sem cortar palavras) */
+    .m3calc-log-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+    .m3calc-log-table th {
+        white-space: nowrap;
+        word-break: keep-all;
+    }
+    .m3calc-log-table td {
+        word-break: normal;
+        overflow-wrap: anywhere;
+        vertical-align: top;
+    }
+    .m3calc-log-badge {
+        white-space: nowrap !important;
+        display: inline-block;
+    }
 </style>
 
 <script>
@@ -6755,10 +6774,16 @@ function doGet(e) {
                         style="font-size: 22px; color: var(--m3-pri);">receipt_long</span>
                     <span data-i18n="logs_modal_titulo">Log de Auditoria da Planilha</span>
                 </div>
-                <button type="button" class="m3calc-btn-close-modal" title="Fechar" data-i18n-title="btn_fechar_title"
-                    onclick="m3calcFecharModalLogs()">
-                    <span class="material-symbols-outlined" style="font-size: 20px;">close</span>
-                </button>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <button type="button" class="m3calc-btn-close-modal" title="Abrir em nova aba"
+                        data-i18n-title="preview_abrir_nova_aba_title" onclick="m3calcAbrirLogsExterno()">
+                        <span class="material-symbols-outlined" style="font-size: 19px;">open_in_new</span>
+                    </button>
+                    <button type="button" class="m3calc-btn-close-modal" title="Fechar" data-i18n-title="btn_fechar_title"
+                        onclick="m3calcFecharModalLogs()">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">close</span>
+                    </button>
+                </div>
             </div>
             <div class="m3calc-settings-body" style="flex: 1; overflow-y: auto; padding: 12px;">
                 <!-- Abas do Modal: Logs vs Itens Excluídos -->
@@ -10913,6 +10938,25 @@ function doGet(e) {
         cursor: default;
         pointer-events: none;
     }
+    /* Tabelas de Log de Auditoria e Itens Excluídos (sem cortar palavras) */
+    .m3calc-log-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+    .m3calc-log-table th {
+        white-space: nowrap;
+        word-break: keep-all;
+    }
+    .m3calc-log-table td {
+        word-break: normal;
+        overflow-wrap: anywhere;
+        vertical-align: top;
+    }
+    .m3calc-log-badge {
+        white-space: nowrap !important;
+        display: inline-block;
+    }
 </style>
             </head>
             <body>
@@ -12253,7 +12297,7 @@ function doGet(e) {
     function m3calcAtualizarBadgeHistorico() {
         const hist = m3calcObterHistorico();
         const total = hist.length;
-        const textoBadge = total > 99 ? '99+' : String(total);
+        const textoBadge = total >= 1000 ? '99+' : String(total);
 
         // Badge no botão fixo do topo
         const badgeFixo = document.getElementById('m3calc_history_badge');
@@ -12420,6 +12464,48 @@ function doGet(e) {
         }
     }
 
+    function m3calcFormatarDataHoraDuasLinhas(rawVal) {
+        let s = String(rawVal || '-').trim();
+        if (!s || s === '-') return '-';
+        if (s.includes('T') || s.endsWith('Z')) {
+            const dt = new Date(s);
+            if (!isNaN(dt.getTime())) {
+                const d = dt.toLocaleDateString(m3calcObterLocaleIntl(), { day: '2-digit', month: '2-digit', year: 'numeric' });
+                const h = dt.toLocaleTimeString(m3calcObterLocaleIntl(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                return `${d}<br><span style="color:var(--m3-out);font-size:0.74rem;">${h}</span>`;
+            }
+        }
+        const m = s.match(/^(\d{1,2}\/\d{1,2}\/\d{2,4})[\s,]+(?:às\s+)?(\d{1,2}:\d{2}(?::\d{2})?)/i);
+        if (m) {
+            return `${m[1]}<br><span style="color:var(--m3-out);font-size:0.74rem;">${m[2]}</span>`;
+        }
+        return s;
+    }
+
+    function m3calcAbrirLogsExterno() {
+        const container = document.getElementById('m3calc_logs_container');
+        if (!container || !container.innerHTML.trim()) return;
+        const win = window.open('', '_blank');
+        if (!win) return;
+        const titulo = m3calcT('logs_modal_titulo');
+        win.document.write(`<!DOCTYPE html><html lang="${m3calcObterIdiomaAtual()}"><head><meta charset="utf-8"><title>${titulo}</title>
+            <style>
+                body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:24px;color:#1e293b;background:#fff;line-height:1.45;}
+                .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #006495;padding-bottom:10px;margin-bottom:16px;}
+                h2{margin:0;color:#006495;font-size:20px;}
+                .btn{padding:8px 14px;border-radius:8px;border:none;background:#006495;color:#fff;font-weight:600;cursor:pointer;}
+                table{width:100%;border-collapse:collapse;font-size:13px;}
+                th,td{border-bottom:1px solid #e2e8f0;padding:10px 12px;text-align:left;vertical-align:top;}
+                th{background:#f1f5f9;color:#006495;white-space:nowrap;}
+                .m3calc-log-badge{white-space:nowrap;display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#e0f2fe;color:#0369a1;}
+                @media print{.no-print{display:none!important;}}
+            </style></head><body>
+            <div class="hdr"><h2>${titulo}</h2><button class="btn no-print" onclick="window.print()">${m3calcT('btn_imprimir_salvar_pdf')}</button></div>
+            ${container.innerHTML}
+            </body></html>`);
+        win.document.close();
+    }
+
     function m3calcAbrirModalLogsSheets() {
         const modal = document.getElementById('m3calc_modal_logs');
         if (modal) {
@@ -12498,21 +12584,14 @@ function doGet(e) {
             data.logs.forEach(l => {
                 const badgeClass = l.acao.includes('EXCLUS') ? 'm3calc-del' : (l.acao.includes('REGISTRO') ? 'm3calc-add' : 'm3calc-sync');
 
-                // Formata data/hora para o fuso local do dispositivo caso seja ISO ou objeto Date
-                let dataHoraDisplay = l.dataHora || '-';
-                if (dataHoraDisplay && typeof dataHoraDisplay === 'string' && (dataHoraDisplay.includes('T') || dataHoraDisplay.endsWith('Z'))) {
-                    const dt = new Date(dataHoraDisplay);
-                    if (!isNaN(dt.getTime())) {
-                        dataHoraDisplay = dt.toLocaleDateString(m3calcObterLocaleIntl(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + dt.toLocaleTimeString(m3calcObterLocaleIntl(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                    }
-                }
+                const dataHoraDisplay = m3calcFormatarDataHoraDuasLinhas(l.dataHora);
 
                 htmlTabela += `
                     <tr>
                         <td style="white-space: nowrap; font-weight: 500;">${dataHoraDisplay}</td>
-                        <td><span class="m3calc-log-badge ${badgeClass}">${l.acao || m3calcT('logs_acao_fallback')}</span></td>
+                        <td style="white-space: nowrap;"><span class="m3calc-log-badge ${badgeClass}">${l.acao || m3calcT('logs_acao_fallback')}</span></td>
                         <td>${l.detalhes || '-'} ${l.registros ? `<br><small style="color:var(--m3-out);">${l.registros}</small>` : ''}</td>
-                        <td style="font-size: 0.73rem; color: var(--m3-on-surf);">${l.dispositivo || '-'}</td>
+                        <td style="font-size: 0.73rem; color: var(--m3-on-surf); white-space: nowrap;">${l.dispositivo || '-'}</td>
                     </tr>
                 `;
             });
@@ -12613,10 +12692,10 @@ function doGet(e) {
 
                 htmlTabela += `
                     <tr>
-                        <td style="white-space: nowrap; font-weight: 500;">${it.dataHoraExclusao || '-'}</td>
-                        <td>${tipoBadge}</td>
+                        <td style="white-space: nowrap; font-weight: 500;">${m3calcFormatarDataHoraDuasLinhas(it.dataHoraExclusao)}</td>
+                        <td style="white-space: nowrap;">${tipoBadge}</td>
                         <td style="font-size: 0.76rem;">${detalhesTxt}</td>
-                        <td style="font-size: 0.73rem; color: var(--m3-on-surf);">${it.dispositivo || '-'}</td>
+                        <td style="font-size: 0.73rem; color: var(--m3-on-surf); white-space: nowrap;">${it.dispositivo || '-'}</td>
                     </tr>
                 `;
             });
@@ -17838,6 +17917,25 @@ function doGet(e) {
         background: transparent;
         cursor: default;
         pointer-events: none;
+    }
+    /* Tabelas de Log de Auditoria e Itens Excluídos (sem cortar palavras) */
+    .m3calc-log-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+    }
+    .m3calc-log-table th {
+        white-space: nowrap;
+        word-break: keep-all;
+    }
+    .m3calc-log-table td {
+        word-break: normal;
+        overflow-wrap: anywhere;
+        vertical-align: top;
+    }
+    .m3calc-log-badge {
+        white-space: nowrap !important;
+        display: inline-block;
     }
 </style>
             </head>
