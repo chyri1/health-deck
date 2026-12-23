@@ -7634,7 +7634,7 @@ function doGet(e) {
 
     function m3calcEhMedicaoAntesDe21Dez2026(item) {
         if (!item) return false;
-        const corte = new Date(2026, 11, 21, 0, 0, 0).getTime();
+        const corte = new Date(2026, 11, 22, 0, 0, 0).getTime();
         const ts = Number(item.timestamp || 0);
         if (ts > 0) return ts < corte;
         if (item.dataHoraISO) {
