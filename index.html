@@ -7847,7 +7847,36 @@ function doGet(e) {
     }
 
     function m3calcObterSugestaoMomentoHorario() {
-        const h = new Date().getHours();
+        const agoraMs = Date.now();
+        // 1. Verifica contexto do histórico recente (ex: 20-65 min após dose/antes da insulina -> 30 min após; 1h05-3h -> 2h depois)
+        try {
+            const hist = typeof m3calcObterHistorico === 'function' ? m3calcObterHistorico() : [];
+            if (hist && hist.length > 0) {
+                const ultimo = hist[0];
+                const tsUlt = Number(ultimo.timestamp || 0);
+                if (tsUlt > 0 && tsUlt <= agoraMs) {
+                    const diffMin = (agoraMs - tsUlt) / 60000;
+                    const ultRef = String(ultimo.momentoRefeicao || '').trim();
+                    const ultTmp = String(ultimo.momentoTempo || '').trim().toLowerCase();
+                    const teveDoseOuComida = (parseFloat(ultimo.doseTotal) > 0) || (parseFloat(ultimo.lispro) > 0) || (parseFloat(ultimo.cho) > 0);
+                    const foiPre = ultTmp.includes('antes') || ultTmp.includes('jejum') || teveDoseOuComida;
+                    const foi30m = ultTmp.includes('30 min');
+                    const foi2h = ultTmp.includes('2 horas') || ultTmp.includes('2 hours');
+
+                    if (ultRef && !foi2h) {
+                        if (foiPre && diffMin >= 15 && diffMin <= 65) {
+                            return { ref: ultRef, tmp: '30 min ap\u00f3s a insulina' };
+                        }
+                        if ((foiPre && diffMin > 65 && diffMin <= 180) || (foi30m && diffMin >= 45 && diffMin <= 165)) {
+                            return { ref: ultRef, tmp: '2 horas depois' };
+                        }
+                    }
+                }
+            }
+        } catch (e) { }
+
+        // 2. Fallback inteligente pelo horário atual do dia
+        const h = new Date(agoraMs).getHours();
         let ref = 'Almo\u00e7o';
         let tmp = 'Antes da insulina';
         if (h >= 0 && h < 5) { ref = 'Madrugada'; tmp = 'Em jejum'; }
