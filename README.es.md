@@ -4,7 +4,7 @@
 
 **Una aplicación web ligera de un solo archivo para el seguimiento personal de la salud con Material Design 3 (Material You) — lista para usar localmente o en Blogger.**
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0-006495)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.2.0-006495)
 ![Licencia](https://img.shields.io/badge/licencia-CC%20BY%204.0-green)
 ![Idiomas](https://img.shields.io/badge/idiomas-EN%20%7C%20PT--BR%20%7C%20ES-blue)
 ![Arquitectura](https://img.shields.io/badge/arquitectura-HTML%20%C3%9Anico%20(Listo%20para%20Blogger)-orange)
