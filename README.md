@@ -4,7 +4,7 @@
 
 **A lightweight, single-file personal health tracking web app built with Material Design 3 (Material You) — standalone or Blogger-ready.**
 
-![Version](https://img.shields.io/badge/version-1.0.0-006495)
+![Version](https://img.shields.io/badge/version-1.2.0-006495)
 ![License](https://img.shields.io/badge/license-CC%20BY%204.0-green)
 ![Languages](https://img.shields.io/badge/languages-EN%20%7C%20PT--BR%20%7C%20ES-blue)
 ![Architecture](https://img.shields.io/badge/architecture-Single--File%20HTML%20(Blogger%20Ready)-orange)
